@@ -1,0 +1,2077 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>MANTIS CMMS v2 — Sistema de Gestão de Manutenção Industrial</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+/* ============================================================
+   MANTIS CMMS v2 — DESIGN SYSTEM (identidade preservada)
+   ============================================================ */
+:root{
+  --bg-base:#0a0c0f;--bg-panel:#0f1117;--bg-card:#141720;--bg-card-hover:#1a1f2e;--bg-input:#0d1018;
+  --border:#1e2535;--border-light:#252d40;
+  --accent:#00d4ff;--accent-dim:rgba(0,212,255,.12);--accent-glow:rgba(0,212,255,.25);
+  --green:#00e676;--green-dim:rgba(0,230,118,.12);
+  --yellow:#ffcc02;--yellow-dim:rgba(255,204,2,.12);
+  --red:#ff3d4a;--red-dim:rgba(255,61,74,.12);
+  --orange:#ff6d00;--orange-dim:rgba(255,109,0,.12);
+  --purple:#c084fc;--purple-dim:rgba(192,132,252,.12);
+  --text-primary:#e8eaf0;--text-secondary:#7a8499;--text-muted:#4a5268;
+  --sidebar-w:240px;--topbar-h:60px;
+  --font:'IBM Plex Sans',sans-serif;--mono:'IBM Plex Mono',monospace;
+  --radius:8px;--radius-lg:12px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:var(--font);background:var(--bg-base);color:var(--text-primary);font-size:14px;}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+
+/* LOADING */
+#loading{position:fixed;inset:0;background:var(--bg-base);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;transition:opacity .5s;}
+.loading-logo{font-size:32px;font-weight:600;letter-spacing:6px;color:var(--accent);font-family:var(--mono);}
+.loading-sub{font-size:10px;letter-spacing:6px;color:var(--text-muted);text-transform:uppercase;}
+.loading-bar{width:220px;height:2px;background:var(--border);border-radius:2px;overflow:hidden;}
+.loading-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--purple));width:0%;transition:width .35s ease;}
+.loading-status{font-size:10px;color:var(--text-muted);font-family:var(--mono);margin-top:8px;text-align:center;}
+
+/* LANDING */
+#landing{position:fixed;inset:0;background:var(--bg-base);z-index:500;overflow-y:auto;display:none;}
+.land-nav{position:sticky;top:0;background:rgba(10,12,15,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 40px;height:64px;display:flex;align-items:center;gap:24px;z-index:10;}
+.land-logo{font-size:18px;font-weight:600;letter-spacing:3px;color:var(--accent);font-family:var(--mono);flex:1;}
+.land-nav-links{display:flex;gap:24px;}
+.land-nav-link{font-size:13px;color:var(--text-secondary);cursor:pointer;transition:color .15s;}
+.land-nav-link:hover{color:var(--text-primary);}
+.land-hero{min-height:90vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:60px 20px;position:relative;overflow:hidden;}
+.land-hero::before{content:'';position:absolute;top:20%;left:50%;transform:translateX(-50%);width:600px;height:600px;background:radial-gradient(circle,rgba(0,212,255,.06) 0%,transparent 70%);pointer-events:none;}
+.land-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 14px;border:1px solid rgba(0,212,255,.3);border-radius:20px;font-size:11px;color:var(--accent);letter-spacing:1px;margin-bottom:20px;}
+.land-title{font-size:clamp(36px,6vw,72px);font-weight:600;line-height:1.1;font-family:var(--mono);margin-bottom:16px;}
+.land-title span{color:var(--accent);}
+.land-subtitle{font-size:18px;color:var(--text-secondary);max-width:560px;line-height:1.6;margin-bottom:36px;}
+.land-cta-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+.land-btn-primary{padding:14px 32px;background:var(--accent);color:#000;border:none;border-radius:var(--radius);font-size:14px;font-weight:600;cursor:pointer;font-family:var(--font);transition:all .15s;letter-spacing:.5px;}
+.land-btn-primary:hover{background:#00bcd4;transform:translateY(-1px);}
+.land-btn-secondary{padding:14px 32px;background:transparent;color:var(--text-primary);border:1px solid var(--border-light);border-radius:var(--radius);font-size:14px;cursor:pointer;font-family:var(--font);transition:all .15s;}
+.land-btn-secondary:hover{border-color:var(--accent);color:var(--accent);}
+.land-metrics{display:flex;gap:40px;justify-content:center;margin-top:60px;flex-wrap:wrap;}
+.land-metric-val{font-size:36px;font-weight:600;color:var(--accent);font-family:var(--mono);}
+.land-metric-label{font-size:11px;color:var(--text-muted);margin-top:2px;}
+.land-section{padding:80px 40px;max-width:1200px;margin:0 auto;}
+.land-section-title{font-size:32px;font-weight:600;text-align:center;margin-bottom:8px;font-family:var(--mono);}
+.land-section-sub{font-size:16px;color:var(--text-secondary);text-align:center;margin-bottom:48px;}
+.land-features{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;}
+.land-feat{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;transition:border-color .2s;}
+.land-feat:hover{border-color:var(--accent);}
+.land-feat-icon{width:44px;height:44px;border-radius:var(--radius);background:var(--accent-dim);display:flex;align-items:center;justify-content:center;margin-bottom:14px;}
+.land-feat-icon i{color:var(--accent);font-size:18px;}
+.land-feat-title{font-size:15px;font-weight:500;margin-bottom:8px;}
+.land-feat-text{font-size:13px;color:var(--text-secondary);line-height:1.6;}
+.land-plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;}
+.land-plan{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:28px;position:relative;}
+.land-plan.featured{border-color:var(--accent);}
+.land-plan-badge{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--accent);color:#000;font-size:10px;font-weight:700;padding:3px 12px;border-radius:10px;letter-spacing:1px;}
+.land-plan-name{font-size:13px;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;}
+.land-plan-price{font-size:40px;font-weight:600;font-family:var(--mono);color:var(--text-primary);}
+.land-plan-price span{font-size:14px;color:var(--text-muted);font-weight:400;}
+.land-plan-items{margin:20px 0;display:flex;flex-direction:column;gap:8px;}
+.land-plan-item{font-size:13px;color:var(--text-secondary);display:flex;align-items:center;gap:8px;}
+.land-plan-item i{color:var(--green);font-size:11px;}
+.land-faq{display:flex;flex-direction:column;gap:12px;max-width:700px;margin:0 auto;}
+.land-faq-item{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;cursor:pointer;}
+.land-faq-q{font-size:14px;font-weight:500;display:flex;justify-content:space-between;align-items:center;}
+.land-faq-a{font-size:13px;color:var(--text-secondary);margin-top:10px;line-height:1.6;display:none;}
+.land-faq-item.open .land-faq-a{display:block;}
+.land-footer{border-top:1px solid var(--border);padding:40px;text-align:center;color:var(--text-muted);font-size:12px;}
+
+/* LOGIN */
+#login-screen{position:fixed;inset:0;background:var(--bg-base);z-index:400;display:none;align-items:center;justify-content:center;}
+.login-box{width:380px;max-width:95vw;}
+.login-logo{font-size:28px;font-weight:600;letter-spacing:4px;color:var(--accent);font-family:var(--mono);margin-bottom:4px;}
+.login-tagline{font-size:10px;color:var(--text-muted);letter-spacing:3px;margin-bottom:32px;text-transform:uppercase;}
+.login-form{display:flex;flex-direction:column;gap:14px;}
+.login-divider{height:1px;background:var(--border);margin:4px 0;}
+.login-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;}
+.role-btn{padding:8px 4px;border-radius:var(--radius);border:1px solid var(--border);background:transparent;color:var(--text-secondary);font-size:11px;cursor:pointer;text-align:center;transition:all .15s;font-family:var(--font);}
+.role-btn:hover,.role-btn.active{border-color:var(--accent);color:var(--accent);background:var(--accent-dim);}
+.login-btn{width:100%;padding:12px;font-size:14px;}
+.login-hint{font-size:10px;color:var(--text-muted);text-align:center;margin-top:4px;}
+.forgot-link{font-size:11px;color:var(--accent);cursor:pointer;text-align:center;}
+
+/* APP LAYOUT */
+#app{display:flex;height:100vh;opacity:0;transition:opacity .4s;}
+#app.visible{opacity:1;}
+
+/* SIDEBAR */
+#sidebar{width:var(--sidebar-w);background:var(--bg-panel);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;transition:width .3s ease;position:relative;z-index:100;}
+#sidebar.collapsed{width:60px;}
+.sidebar-logo{padding:16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border);min-height:var(--topbar-h);}
+.logo-icon{width:30px;height:30px;background:var(--accent);border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.logo-icon i{color:#000;font-size:13px;}
+.logo-text{font-size:15px;font-weight:600;letter-spacing:2px;color:var(--text-primary);font-family:var(--mono);white-space:nowrap;overflow:hidden;}
+.logo-version{font-size:9px;color:var(--text-muted);letter-spacing:1px;white-space:nowrap;overflow:hidden;margin-top:2px;}
+#sidebar.collapsed .logo-text,#sidebar.collapsed .logo-version{display:none;}
+.sidebar-nav{flex:1;padding:10px 8px;overflow-y:auto;}
+.nav-section-label{font-size:9px;letter-spacing:2px;color:var(--text-muted);text-transform:uppercase;padding:8px 8px 4px;white-space:nowrap;overflow:hidden;}
+#sidebar.collapsed .nav-section-label{opacity:0;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 8px;border-radius:var(--radius);cursor:pointer;transition:all .15s;margin-bottom:2px;position:relative;white-space:nowrap;color:var(--text-secondary);}
+.nav-item:hover{background:var(--bg-card);color:var(--text-primary);}
+.nav-item.active{background:var(--accent-dim);color:var(--accent);}
+.nav-item.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:60%;background:var(--accent);border-radius:0 3px 3px 0;}
+.nav-item i{font-size:14px;width:20px;text-align:center;flex-shrink:0;}
+.nav-label{font-size:12px;overflow:hidden;}
+#sidebar.collapsed .nav-label{display:none;}
+.nav-badge{margin-left:auto;background:var(--red);color:#fff;font-size:9px;font-weight:700;padding:1px 5px;border-radius:8px;flex-shrink:0;}
+#sidebar.collapsed .nav-badge{display:none;}
+.sidebar-footer{padding:10px 8px;border-top:1px solid var(--border);}
+.user-card{display:flex;align-items:center;gap:10px;padding:8px;border-radius:var(--radius);cursor:pointer;transition:background .15s;}
+.user-card:hover{background:var(--bg-card);}
+.user-avatar{width:30px;height:30px;border-radius:50%;background:var(--accent-dim);border:1px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--accent);flex-shrink:0;}
+.user-name{font-size:12px;font-weight:500;}
+.user-role{font-size:10px;color:var(--text-muted);}
+#sidebar.collapsed .user-info{display:none;}
+.sidebar-toggle{position:absolute;right:-11px;top:50%;transform:translateY(-50%);width:22px;height:22px;background:var(--bg-panel);border:1px solid var(--border);border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-secondary);font-size:9px;z-index:10;transition:all .2s;}
+.sidebar-toggle:hover{background:var(--bg-card);}
+
+/* TOPBAR */
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+#topbar{height:var(--topbar-h);background:var(--bg-panel);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 16px;gap:12px;flex-shrink:0;}
+.page-title{font-size:15px;font-weight:500;flex:1;}
+.page-breadcrumb{font-size:10px;color:var(--text-muted);margin-top:1px;}
+.topbar-actions{display:flex;align-items:center;gap:6px;}
+.icon-btn{width:32px;height:32px;border-radius:var(--radius);border:1px solid var(--border);background:transparent;color:var(--text-secondary);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;font-size:13px;position:relative;}
+.icon-btn:hover{background:var(--bg-card);color:var(--text-primary);}
+.notif-dot-indicator{position:absolute;top:5px;right:5px;width:6px;height:6px;background:var(--red);border-radius:50%;}
+.system-time{font-family:var(--mono);font-size:10px;color:var(--text-muted);}
+.status-dot{width:6px;height:6px;background:var(--green);border-radius:50%;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* CONTENT */
+#content{flex:1;overflow-y:auto;padding:16px;}
+.page{display:none;}
+.page.active{display:block;animation:fadeIn .25s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* KPI GRID */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px;}
+.kpi-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px;position:relative;overflow:hidden;transition:border-color .2s;}
+.kpi-card:hover{border-color:var(--border-light);}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.kpi-card.green::before{background:var(--green);}
+.kpi-card.yellow::before{background:var(--yellow);}
+.kpi-card.red::before{background:var(--red);}
+.kpi-card.accent::before{background:var(--accent);}
+.kpi-card.purple::before{background:var(--purple);}
+.kpi-label{font-size:9px;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;}
+.kpi-value{font-size:24px;font-weight:600;font-family:var(--mono);line-height:1;margin-bottom:3px;transition:all .4s;}
+.kpi-card.green .kpi-value{color:var(--green);}
+.kpi-card.yellow .kpi-value{color:var(--yellow);}
+.kpi-card.red .kpi-value{color:var(--red);}
+.kpi-card.accent .kpi-value{color:var(--accent);}
+.kpi-card.purple .kpi-value{color:var(--purple);}
+.kpi-sub{font-size:10px;color:var(--text-muted);}
+.kpi-trend{position:absolute;top:10px;right:10px;font-size:9px;padding:2px 5px;border-radius:3px;}
+.kpi-trend.up{background:var(--green-dim);color:var(--green);}
+.kpi-trend.down{background:var(--red-dim);color:var(--red);}
+
+/* GRID */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px;}
+.grid-2-3{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:14px;}
+@media(max-width:900px){.grid-2,.grid-3,.grid-2-3{grid-template-columns:1fr;}}
+
+/* CARD */
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);}
+.card-header{padding:12px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;}
+.card-title{font-size:12px;font-weight:500;flex:1;}
+.card-body{padding:14px;}
+.card-actions{display:flex;gap:5px;}
+
+/* BTN */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:var(--radius);font-size:11px;font-weight:500;cursor:pointer;border:1px solid transparent;transition:all .15s;font-family:var(--font);}
+.btn-primary{background:var(--accent);color:#000;border-color:var(--accent);}
+.btn-primary:hover{background:#00bcd4;}
+.btn-secondary{background:transparent;color:var(--text-secondary);border-color:var(--border);}
+.btn-secondary:hover{background:var(--bg-card-hover);color:var(--text-primary);border-color:var(--border-light);}
+.btn-danger{background:var(--red-dim);color:var(--red);border-color:rgba(255,61,74,.3);}
+.btn-success{background:var(--green-dim);color:var(--green);border-color:rgba(0,230,118,.3);}
+.btn-sm{padding:4px 8px;font-size:10px;}
+.btn-icon{padding:6px;}
+
+/* TABLE */
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+thead th{font-size:9px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;padding:8px 10px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap;}
+tbody tr{border-bottom:1px solid var(--border);transition:background .1s;}
+tbody tr:hover{background:var(--bg-card-hover);}
+tbody td{padding:9px 10px;font-size:11px;color:var(--text-secondary);}
+tbody td:first-child{color:var(--text-primary);font-weight:500;}
+
+/* BADGE */
+.badge{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:4px;font-size:9px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;}
+.badge-green{background:var(--green-dim);color:var(--green);}
+.badge-yellow{background:var(--yellow-dim);color:var(--yellow);}
+.badge-red{background:var(--red-dim);color:var(--red);}
+.badge-accent{background:var(--accent-dim);color:var(--accent);}
+.badge-orange{background:var(--orange-dim);color:var(--orange);}
+.badge-purple{background:var(--purple-dim);color:var(--purple);}
+.badge-gray{background:rgba(100,110,130,.15);color:var(--text-secondary);}
+
+/* PRIORITY */
+.prio{display:inline-flex;align-items:center;gap:4px;font-size:11px;}
+.prio-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;}
+.prio-Crítica .prio-dot{background:var(--red);}
+.prio-Alta .prio-dot{background:var(--orange);}
+.prio-Média .prio-dot{background:var(--yellow);}
+.prio-Baixa .prio-dot{background:var(--green);}
+
+/* FORM */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.form-group{display:flex;flex-direction:column;gap:4px;}
+.form-group.full{grid-column:1/-1;}
+label{font-size:10px;color:var(--text-muted);letter-spacing:.5px;}
+input[type=text],input[type=number],input[type=date],input[type=email],input[type=password],select,textarea{background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius);color:var(--text-primary);font-size:11px;padding:7px 9px;font-family:var(--font);transition:border-color .15s;width:100%;}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);}
+select{cursor:pointer;}
+textarea{resize:vertical;min-height:70px;}
+
+/* SEARCH */
+.search-bar{display:flex;align-items:center;gap:8px;padding:7px 11px;background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius);}
+.search-bar i{color:var(--text-muted);font-size:12px;}
+.search-bar input{background:none;border:none;color:var(--text-primary);font-size:11px;flex:1;outline:none;font-family:var(--font);}
+.search-bar input::placeholder{color:var(--text-muted);}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:600;display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .2s;}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal{background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--radius-lg);width:100%;max-width:660px;max-height:88vh;overflow-y:auto;}
+.modal-lg{max-width:860px;}
+.modal-header{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;position:sticky;top:0;background:var(--bg-panel);z-index:1;}
+.modal-title{font-size:14px;font-weight:500;flex:1;}
+.modal-body{padding:18px;}
+.modal-footer{padding:12px 18px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end;}
+.modal-tabs{display:flex;gap:2px;margin-bottom:16px;border-bottom:1px solid var(--border);padding-bottom:0;}
+.modal-tab{padding:8px 14px;font-size:11px;color:var(--text-muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;margin-bottom:-1px;}
+.modal-tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+
+/* TOAST */
+#toast-container{position:fixed;top:68px;right:16px;z-index:1000;display:flex;flex-direction:column;gap:6px;pointer-events:none;}
+.toast{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:10px 14px;display:flex;align-items:center;gap:8px;font-size:11px;min-width:240px;pointer-events:all;animation:slideIn .25s ease;box-shadow:0 8px 24px rgba(0,0,0,.5);}
+.toast.success{border-left:3px solid var(--green);}
+.toast.warning{border-left:3px solid var(--yellow);}
+.toast.error{border-left:3px solid var(--red);}
+.toast.info{border-left:3px solid var(--accent);}
+.toast i{font-size:13px;}
+.toast.success i{color:var(--green);}
+.toast.warning i{color:var(--yellow);}
+.toast.error i{color:var(--red);}
+.toast.info i{color:var(--accent);}
+.toast-out{animation:slideOut .25s ease forwards;}
+@keyframes slideIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:translateX(0)}}
+@keyframes slideOut{to{opacity:0;transform:translateX(16px)}}
+
+/* ALERT CARD */
+.alert-card{display:flex;align-items:flex-start;gap:8px;padding:9px 11px;border-radius:var(--radius);border:1px solid;margin-bottom:6px;cursor:pointer;transition:opacity .15s;}
+.alert-card:hover{opacity:.8;}
+.alert-card.critical{background:var(--red-dim);border-color:rgba(255,61,74,.3);}
+.alert-card.warning{background:var(--yellow-dim);border-color:rgba(255,204,2,.3);}
+.alert-card.info{background:var(--accent-dim);border-color:rgba(0,212,255,.3);}
+.alert-card i{font-size:13px;margin-top:1px;flex-shrink:0;}
+.alert-card.critical i{color:var(--red);}
+.alert-card.warning i{color:var(--yellow);}
+.alert-card.info i{color:var(--accent);}
+.alert-title{font-size:11px;font-weight:500;}
+.alert-sub{font-size:10px;color:var(--text-muted);margin-top:1px;}
+
+/* KANBAN */
+.kanban{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+@media(max-width:1000px){.kanban{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:600px){.kanban{grid-template-columns:1fr;}}
+.kanban-col{background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius-lg);}
+.kanban-col-header{padding:10px 11px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:7px;}
+.kanban-col-title{font-size:10px;font-weight:500;letter-spacing:.5px;text-transform:uppercase;}
+.kanban-count{margin-left:auto;font-size:9px;background:var(--border);padding:1px 5px;border-radius:3px;}
+.kanban-body{padding:7px;min-height:180px;display:flex;flex-direction:column;gap:5px;}
+.kanban-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:9px;cursor:pointer;transition:border-color .15s;}
+.kanban-card:hover{border-color:var(--border-light);}
+.kanban-card.dragging{opacity:.5;}
+.kanban-col.drag-over{border-color:var(--accent);}
+.kanban-card-title{font-size:11px;font-weight:500;margin-bottom:4px;}
+.kanban-card-meta{font-size:10px;color:var(--text-muted);display:flex;gap:5px;flex-wrap:wrap;}
+
+/* STOCK BAR */
+.stock-bar{height:3px;background:var(--border);border-radius:2px;margin-top:3px;overflow:hidden;width:60px;}
+.stock-fill{height:100%;border-radius:2px;}
+.stock-ok .stock-fill{background:var(--green);}
+.stock-warn .stock-fill{background:var(--yellow);}
+.stock-crit .stock-fill{background:var(--red);}
+
+/* MACHINE CARDS */
+.machine-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;}
+.machine-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:13px;transition:border-color .15s;cursor:pointer;}
+.machine-card:hover{border-color:var(--border-light);}
+.machine-card-top{display:flex;align-items:flex-start;gap:9px;margin-bottom:11px;}
+.machine-icon{width:34px;height:34px;border-radius:var(--radius);background:var(--accent-dim);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.machine-icon i{font-size:15px;color:var(--accent);}
+.machine-name{font-size:12px;font-weight:500;}
+.machine-code{font-size:9px;color:var(--text-muted);font-family:var(--mono);}
+.machine-stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.machine-stat{background:var(--bg-input);border-radius:var(--radius);padding:7px;}
+.machine-stat-label{font-size:8px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;}
+.machine-stat-val{font-size:14px;font-weight:600;font-family:var(--mono);margin-top:2px;}
+
+/* TIMELINE */
+.timeline{display:flex;flex-direction:column;gap:0;}
+.timeline-item{display:flex;gap:10px;padding-bottom:14px;position:relative;}
+.timeline-item:not(:last-child)::before{content:'';position:absolute;left:9px;top:22px;bottom:0;width:1px;background:var(--border);}
+.timeline-dot{width:20px;height:20px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:9px;flex-shrink:0;}
+.timeline-dot.done{border-color:var(--green);background:var(--green-dim);color:var(--green);}
+.timeline-dot.active{border-color:var(--accent);background:var(--accent-dim);color:var(--accent);}
+.timeline-dot.pending{border-color:var(--text-muted);}
+.timeline-content .time{font-size:9px;color:var(--text-muted);}
+.timeline-content .msg{font-size:11px;margin-top:2px;}
+
+/* CHECKLIST */
+.checklist{display:flex;flex-direction:column;gap:6px;}
+.check-item{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--bg-input);border-radius:var(--radius);cursor:pointer;border:1px solid transparent;transition:border-color .15s;}
+.check-item:hover{border-color:var(--border);}
+.check-item.done{opacity:.6;}
+.check-box{width:16px;height:16px;border-radius:4px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s;}
+.check-item.done .check-box{background:var(--green);border-color:var(--green);}
+.check-item.done .check-box i{color:#000;font-size:9px;}
+.check-text{font-size:11px;}
+.check-item.done .check-text{text-decoration:line-through;color:var(--text-muted);}
+
+/* COMMENT */
+.comment{display:flex;gap:10px;margin-bottom:12px;}
+.comment-avatar{width:26px;height:26px;border-radius:50%;background:var(--accent-dim);border:1px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;color:var(--accent);flex-shrink:0;margin-top:2px;}
+.comment-body{flex:1;}
+.comment-header{display:flex;align-items:center;gap:8px;margin-bottom:4px;}
+.comment-author{font-size:11px;font-weight:500;}
+.comment-time{font-size:10px;color:var(--text-muted);}
+.comment-text{font-size:11px;color:var(--text-secondary);line-height:1.5;background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius);padding:8px 10px;}
+
+/* PROGRESS */
+.progress{height:5px;background:var(--border);border-radius:3px;overflow:hidden;}
+.progress-fill{height:100%;border-radius:3px;transition:width .4s;}
+
+/* NOTIF PANEL */
+.notif-panel{position:fixed;right:16px;top:68px;width:300px;background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--radius-lg);z-index:500;box-shadow:0 8px 24px rgba(0,0,0,.5);display:none;max-height:500px;overflow-y:auto;}
+.notif-panel.open{display:block;animation:fadeIn .2s;}
+.notif-panel-header{padding:11px 13px;border-bottom:1px solid var(--border);display:flex;align-items:center;position:sticky;top:0;background:var(--bg-panel);}
+.notif-panel-title{font-size:12px;font-weight:500;flex:1;}
+.notif-item{padding:9px 13px;border-bottom:1px solid var(--border);display:flex;gap:8px;align-items:flex-start;cursor:pointer;transition:background .1s;}
+.notif-item:hover{background:var(--bg-card);}
+.notif-dot{width:5px;height:5px;border-radius:50%;background:var(--accent);margin-top:5px;flex-shrink:0;}
+.notif-dot.read{background:var(--text-muted);}
+.notif-text{font-size:10px;color:var(--text-secondary);line-height:1.4;}
+.notif-time{font-size:9px;color:var(--text-muted);margin-top:1px;}
+
+/* QR MODAL */
+#qr-display{display:flex;align-items:center;justify-content:center;padding:20px;}
+#qr-display canvas,#qr-display img{border-radius:var(--radius);}
+
+/* SLA INDICATOR */
+.sla-bar{height:4px;border-radius:2px;margin-top:4px;}
+.sla-ok{background:var(--green);}
+.sla-warn{background:var(--yellow);}
+.sla-crit{background:var(--red);}
+
+/* SKELETON */
+.skeleton{background:linear-gradient(90deg,var(--bg-card) 25%,var(--bg-card-hover) 50%,var(--bg-card) 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:var(--radius);}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* MOBILE FAB */
+.fab{position:fixed;bottom:20px;right:20px;z-index:300;width:48px;height:48px;background:var(--accent);border:none;border-radius:50%;color:#000;font-size:18px;cursor:pointer;display:none;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(0,212,255,.4);}
+@media(max-width:768px){
+  #sidebar{position:fixed;height:100%;z-index:200;transform:translateX(-100%);transition:transform .3s;}
+  #sidebar.mobile-open{transform:translateX(0);}
+  .fab{display:flex;}
+  .kpi-grid{grid-template-columns:repeat(2,1fr);}
+  .form-grid{grid-template-columns:1fr;}
+  #topbar{padding:0 10px;}
+  .system-time{display:none;}
+}
+
+/* CHART HELPERS */
+.chart-container{position:relative;width:100%;}
+.chart-h200{height:200px;}
+.chart-h220{height:220px;}
+.chart-h160{height:160px;}
+.chart-legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px;}
+.chart-legend-item{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--text-secondary);}
+.chart-legend-dot{width:8px;height:8px;border-radius:2px;flex-shrink:0;}
+
+/* UTILS */
+.text-accent{color:var(--accent);}
+.text-green{color:var(--green);}
+.text-red{color:var(--red);}
+.text-yellow{color:var(--yellow);}
+.text-muted{color:var(--text-muted);}
+.text-mono{font-family:var(--mono);}
+.flex{display:flex;}
+.flex-center{display:flex;align-items:center;}
+.flex-between{display:flex;align-items:center;justify-content:space-between;}
+.gap-6{gap:6px;}
+.gap-8{gap:8px;}
+.mb-12{margin-bottom:12px;}
+.mb-16{margin-bottom:16px;}
+.w-full{width:100%;}
+.section-title{font-size:10px;font-weight:500;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;}
+.divider{height:1px;background:var(--border);margin:12px 0;}
+.empty-state{text-align:center;padding:40px;color:var(--text-muted);}
+.empty-state i{font-size:28px;margin-bottom:8px;display:block;}
+.empty-state p{font-size:11px;}
+
+/* MACHINE DETAIL PAGE */
+.maq-hero{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;margin-bottom:14px;display:flex;align-items:flex-start;gap:20px;flex-wrap:wrap;}
+.maq-hero-icon{width:60px;height:60px;background:var(--accent-dim);border-radius:var(--radius-lg);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.maq-hero-icon i{font-size:28px;color:var(--accent);}
+.maq-hero-info{flex:1;}
+.maq-hero-name{font-size:22px;font-weight:600;font-family:var(--mono);}
+.maq-hero-meta{font-size:11px;color:var(--text-muted);margin-top:4px;}
+.maq-hero-status{margin-left:auto;}
+
+/* PAGINATION */
+.pagination{display:flex;gap:4px;align-items:center;justify-content:flex-end;margin-top:12px;}
+.page-btn{width:28px;height:28px;border-radius:var(--radius);border:1px solid var(--border);background:transparent;color:var(--text-secondary);font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.page-btn:hover,.page-btn.active{background:var(--accent-dim);color:var(--accent);border-color:var(--accent);}
+
+/* MOVING TICKER */
+.ticker-wrap{overflow:hidden;border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--bg-panel);padding:6px 0;}
+.ticker{display:flex;gap:0;animation:ticker 30s linear infinite;white-space:nowrap;}
+.ticker-item{display:inline-flex;align-items:center;gap:6px;padding:0 24px;font-size:10px;color:var(--text-secondary);font-family:var(--mono);}
+.ticker-item i{font-size:10px;}
+@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* FULLSCREEN MODE */
+.tv-mode #sidebar,.tv-mode #topbar{display:none!important;}
+.tv-mode #content{padding:12px;}
+.tv-mode .kpi-value{font-size:32px!important;}
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="loading">
+  <div><div class="loading-logo">MANTIS</div><div class="loading-sub">CMMS v2 — Commercial Edition</div></div>
+  <div>
+    <div class="loading-bar"><div class="loading-fill" id="lf"></div></div>
+    <div class="loading-status" id="ls" style="margin-top:8px;text-align:center;font-size:10px;color:var(--text-muted);font-family:var(--mono);">Iniciando...</div>
+  </div>
+</div>
+
+<!-- LANDING PAGE -->
+<div id="landing">
+  <nav class="land-nav">
+    <div class="land-logo">MANTIS</div>
+    <div class="land-nav-links">
+      <span class="land-nav-link" onclick="scrollTo('land-features-sec')">Funcionalidades</span>
+      <span class="land-nav-link" onclick="scrollTo('land-plans-sec')">Planos</span>
+      <span class="land-nav-link" onclick="scrollTo('land-faq-sec')">FAQ</span>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="land-btn-secondary" style="padding:8px 18px;font-size:12px;" onclick="showLogin()">Entrar</button>
+      <button class="land-btn-primary" style="padding:8px 18px;font-size:12px;" onclick="showLogin()">Demonstração</button>
+    </div>
+  </nav>
+
+  <div class="land-hero">
+    <div class="land-badge"><i class="fa fa-circle" style="font-size:6px;color:var(--green);"></i> Sistema Industrial Premium</div>
+    <div class="land-title">Manutenção industrial<br><span>sob controle total.</span></div>
+    <div class="land-subtitle">CMMS completo para pequenas e médias indústrias. Controle preventivas, solicitações, estoque e indicadores em uma única plataforma.</div>
+    <div class="land-cta-row">
+      <button class="land-btn-primary" onclick="showLogin()"><i class="fa fa-play" style="font-size:12px;"></i> Ver Demonstração</button>
+      <button class="land-btn-secondary" onclick="document.getElementById('land-plans-sec').scrollIntoView({behavior:'smooth'})">Ver Planos</button>
+    </div>
+    <div class="land-metrics">
+      <div style="text-align:center;"><div class="land-metric-val">93.8%</div><div class="land-metric-label">DISPONIBILIDADE MÉDIA</div></div>
+      <div style="text-align:center;"><div class="land-metric-val">-40%</div><div class="land-metric-label">REDUÇÃO DE PARADAS</div></div>
+      <div style="text-align:center;"><div class="land-metric-val">3.4h</div><div class="land-metric-label">MTTR MÉDIO</div></div>
+      <div style="text-align:center;"><div class="land-metric-val">218h</div><div class="land-metric-label">MTBF MÉDIO</div></div>
+    </div>
+  </div>
+
+  <div class="land-section" id="land-features-sec">
+    <div class="land-section-title">Funcionalidades Completas</div>
+    <div class="land-section-sub">Tudo que uma indústria precisa para gestão de manutenção profissional</div>
+    <div class="land-features">
+      <div class="land-feat"><div class="land-feat-icon"><i class="fa fa-tachometer-alt"></i></div><div class="land-feat-title">Dashboard em Tempo Real</div><div class="land-feat-text">KPIs industriais, MTTR, MTBF, disponibilidade por máquina e alertas críticos em uma visão unificada.</div></div>
+      <div class="land-feat"><div class="land-feat-icon"><i class="fa fa-clipboard-list"></i></div><div class="land-feat-title">Solicitações de Manutenção</div><div class="land-feat-text">Fluxo completo de S.M. com timeline, comentários, SLA automático, workflow de aprovação e histórico auditável.</div></div>
+      <div class="land-feat"><div class="land-feat-icon"><i class="fa fa-calendar-check"></i></div><div class="land-feat-title">Manutenção Preventiva</div><div class="land-feat-text">Kanban visual, checklists persistentes, cálculo automático de próxima execução e calendário operacional.</div></div>
+      <div class="land-feat"><div class="land-feat-icon"><i class="fa fa-boxes"></i></div><div class="land-feat-title">Controle de Estoque</div><div class="land-feat-text">Spare parts com entrada/saída, curva ABC, rastreabilidade completa e alertas de ruptura inteligentes.</div></div>
+      <div class="land-feat"><div class="land-feat-icon"><i class="fa fa-industry"></i></div><div class="land-feat-title">Ficha Técnica de Máquinas</div><div class="land-feat-text">Histórico completo, indicadores individuais, peças utilizadas, QR Code para acesso rápido em campo.</div></div>
+      <div class="land-feat"><div class="land-feat-icon"><i class="fa fa-qrcode"></i></div><div class="land-feat-title">QR Code Industrial</div><div class="land-feat-text">QR Code único por máquina. Técnico escaneia e acessa histórico completo ou abre S.M. diretamente do celular.</div></div>
+      <div class="land-feat"><div class="land-feat-icon"><i class="fa fa-mobile-alt"></i></div><div class="land-feat-title">100% Mobile</div><div class="land-feat-text">Interface adaptada para celular e tablet. Técnicos em campo com acesso completo e abertura rápida de ordens.</div></div>
+      <div class="land-feat"><div class="land-feat-icon"><i class="fa fa-building"></i></div><div class="land-feat-title">Multi-empresa (SaaS)</div><div class="land-feat-text">Estrutura multitenancy pronta para SaaS. Cada empresa com dados, usuários e dashboards independentes.</div></div>
+      <div class="land-feat"><div class="land-feat-icon"><i class="fa fa-chart-bar"></i></div><div class="land-feat-title">Relatórios & Indicadores</div><div class="land-feat-text">Relatórios exportáveis em PDF e Excel, comparativo mensal, ranking de falhas e custo por setor.</div></div>
+    </div>
+  </div>
+
+  <div style="background:var(--bg-panel);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:60px 40px;">
+    <div class="land-section" id="land-plans-sec" style="padding:0;">
+      <div class="land-section-title" style="color:var(--text-primary);">Planos e Preços</div>
+      <div class="land-section-sub">Escolha o plano ideal para sua indústria</div>
+      <div class="land-plans">
+        <div class="land-plan">
+          <div class="land-plan-name">Starter</div>
+          <div class="land-plan-price">R$ 297<span>/mês</span></div>
+          <div class="land-plan-items">
+            <div class="land-plan-item"><i class="fa fa-check"></i>Até 50 máquinas</div>
+            <div class="land-plan-item"><i class="fa fa-check"></i>3 usuários</div>
+            <div class="land-plan-item"><i class="fa fa-check"></i>S.M. ilimitadas</div>
+            <div class="land-plan-item"><i class="fa fa-check"></i>Dashboard completo</div>
+            <div class="land-plan-item"><i class="fa fa-check"></i>Spare Parts básico</div>
+            <div class="land-plan-item"><i class="fa fa-times" style="color:var(--text-muted);"></i>QR Code</div>
+            <div class="land-plan-item"><i class="fa fa-times" style="color:var(--text-muted);"></i>Multi-empresa</div>
+          </div>
+          <button class="land-btn-secondary" style="width:100%;padding:10px;" onclick="showLogin()">Começar agora</button>
+        </div>
+        <div class="land-plan featured">
+          <div class="land-plan-badge">MAIS POPULAR</div>
+          <div class="land-plan-name">Professional</div>
+          <div class="land-plan-price">R$ 697<span>/mês</span></div>
+          <div class="land-plan-items">
+            <div class="land-plan-item"><i class="fa fa-check"></i>Máquinas ilimitadas</div>
+            <div class="land-plan-item"><i class="fa fa-check"></i>10 usuários</div>
+            <div class="land-plan-item"><i class="fa fa-check"></i>QR Code industrial</div>
+            <div class="land-plan-item"><i class="fa fa-check"></i>Relatórios PDF/Excel</div>
+            <div class="land-plan-item"><i class="fa fa-check"></i>Preventivas automáticas</div>
+            <div class="land-plan-item"><i class="fa fa-check"></i>API REST</div>
+            <div class="land-plan-item"><i class="fa fa-times" style="color:var(--text-muted);"></i>Multi-empresa</div>
+          </div>
+          <button class="land-btn-primary" style="width:100%;padding:10px;" onclick="showLogin()">Experimentar grátis</button>
+        </div>
+        <div class="land-plan">
+          <div class="land-plan-name">Enterprise</div>
+          <div class="land-plan-price">R$ 1.497<span>/mês</span></div>
+          <div class="land-plan-items">
+            <div class="land-plan-item"><i class="fa fa-check"></i>Multi-empresa / SaaS</div>
+            <div class="land-plan-item"><i class="fa fa-check"></i>Usuários ilimitados</div>
+            <div class="land-plan-item"><i class="fa fa-check"></i>Integração Supabase/Firebase</div>
+            <div class="land-plan-item"><i class="fa fa-check"></i>SSO / LDAP</div>
+            <div class="land-plan-item"><i class="fa fa-check"></i>White-label</div>
+            <div class="land-plan-item"><i class="fa fa-check"></i>Suporte dedicado</div>
+            <div class="land-plan-item"><i class="fa fa-check"></i>SLA garantido</div>
+          </div>
+          <button class="land-btn-secondary" style="width:100%;padding:10px;" onclick="showToast('Entre em contato: contato@mantis.ind','info')">Falar com vendas</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="land-section" id="land-faq-sec">
+    <div class="land-section-title">Perguntas Frequentes</div>
+    <div class="land-section-sub">Tire suas dúvidas sobre o MANTIS CMMS</div>
+    <div class="land-faq">
+      <div class="land-faq-item" onclick="toggleFaq(this)"><div class="land-faq-q">O sistema funciona offline? <i class="fa fa-chevron-down"></i></div><div class="land-faq-a">Sim. Na versão demo, todos os dados ficam salvos no LocalStorage do navegador e funcionam sem conexão. A versão Enterprise integra com backend em nuvem (Supabase, Firebase ou servidor próprio) com sincronização automática.</div></div>
+      <div class="land-faq-item" onclick="toggleFaq(this)"><div class="land-faq-q">Preciso instalar algo? <i class="fa fa-chevron-down"></i></div><div class="land-faq-a">Não. O MANTIS roda 100% no navegador. Basta acessar a URL e fazer login. Para uso mobile, pode ser instalado como PWA (Progressive Web App) na tela inicial do celular.</div></div>
+      <div class="land-faq-item" onclick="toggleFaq(this)"><div class="land-faq-q">Como funciona o QR Code das máquinas? <i class="fa fa-chevron-down"></i></div><div class="land-faq-a">Cada máquina recebe um QR Code único. Ao escanear com o celular, o técnico é redirecionado diretamente para a ficha da máquina com histórico completo, podendo abrir uma S.M. em poucos segundos.</div></div>
+      <div class="land-faq-item" onclick="toggleFaq(this)"><div class="land-faq-q">Posso migrar para um banco de dados real? <i class="fa fa-chevron-down"></i></div><div class="land-faq-a">Sim. A arquitetura foi desenhada para isso. Os serviços de dados são abstraídos via camada de repositório. Para migrar, basta substituir as funções de leitura/escrita do LocalStorage pelas chamadas de API correspondentes.</div></div>
+      <div class="land-faq-item" onclick="toggleFaq(this)"><div class="land-faq-q">Há controle de permissões? <i class="fa fa-chevron-down"></i></div><div class="land-faq-a">Sim. Existem três perfis: Administrador (acesso total), Técnico (abertura e gestão de S.M.) e Visualização (somente leitura). Cada perfil controla quais páginas e ações estão disponíveis.</div></div>
+    </div>
+  </div>
+
+  <div class="land-footer">
+    <div style="font-size:16px;font-weight:600;letter-spacing:3px;color:var(--accent);font-family:var(--mono);margin-bottom:8px;">MANTIS CMMS</div>
+    <div>Sistema de Gestão de Manutenção Industrial · v2.0 Commercial Edition</div>
+    <div style="margin-top:6px;">contato@mantis.ind · (11) 9999-0000</div>
+    <div style="margin-top:16px;color:var(--text-muted);">© 2025 MANTIS Industrial Software. Todos os direitos reservados.</div>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div id="login-screen" style="display:none;flex:1;align-items:center;justify-content:center;">
+  <div class="login-box">
+    <div class="login-logo">MANTIS</div>
+    <div class="login-tagline">CMMS v2 · Commercial Edition</div>
+    <div class="login-form">
+      <div class="form-group"><label>EMPRESA / TENANT</label>
+        <select id="login-tenant" style="margin-bottom:2px;">
+          <option value="galvani">Galvani Indústria S.A.</option>
+          <option value="metalplast">MetalPlast Ltda</option>
+          <option value="demo">Demo Company</option>
+        </select>
+      </div>
+      <div class="form-group"><label>USUÁRIO</label><input type="email" id="login-email" value=""></div>
+      <div class="form-group"><label>SENHA</label><input type="password" id="login-pass" value=""></div>
+      <div class="login-divider"></div>
+      <div style="font-size:10px;color:var(--text-muted);margin-bottom:4px;">PERFIL DE ACESSO:</div>
+      <div class="login-grid">
+        <button class="role-btn active" onclick="selectRole(this,'admin')"><i class="fa fa-shield-alt" style="display:block;font-size:14px;margin-bottom:4px;"></i>Admin</button>
+        <button class="role-btn" onclick="selectRole(this,'tecnico')"><i class="fa fa-wrench" style="display:block;font-size:14px;margin-bottom:4px;"></i>Técnico</button>
+        <button class="role-btn" onclick="selectRole(this,'visualizacao')"><i class="fa fa-eye" style="display:block;font-size:14px;margin-bottom:4px;"></i>Visualização</button>
+      </div>
+      <button class="btn btn-primary login-btn" onclick="doLogin()"><i class="fa fa-sign-in-alt"></i> Entrar no Sistema</button>
+      <div class="forgot-link" onclick="showForgot()">Esqueci minha senha</div>
+      <div class="login-hint">Demo: qualquer e-mail/senha · Dados persistem no navegador</div>
+    </div>
+    <div style="margin-top:20px;text-align:center;">
+      <button class="btn btn-secondary btn-sm" onclick="showLanding()"><i class="fa fa-arrow-left"></i> Ver Landing Page</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast-container"></div>
+
+<!-- NOTIF PANEL -->
+<div class="notif-panel" id="notif-panel">
+  <div class="notif-panel-header">
+    <span class="notif-panel-title">Notificações</span>
+    <button class="btn btn-sm btn-secondary" onclick="markAllRead()">Marcar lidas</button>
+  </div>
+  <div id="notif-list"></div>
+</div>
+
+<!-- MOBILE FAB -->
+<button class="fab" onclick="toggleMobileSidebar()"><i class="fa fa-bars"></i></button>
+
+<!-- APP -->
+<div id="app">
+  <nav id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon"><i class="fa fa-cogs"></i></div>
+      <div><div class="logo-text">MANTIS</div><div class="logo-version" id="tenant-label">v2 · Galvani S.A.</div></div>
+    </div>
+    <div class="sidebar-nav">
+      <div class="nav-section-label">Principal</div>
+      <div class="nav-item active" onclick="nav('dashboard')"><i class="fa fa-tachometer-alt"></i><span class="nav-label">Dashboard</span></div>
+      <div class="nav-item" onclick="nav('solicitacoes')"><i class="fa fa-clipboard-list"></i><span class="nav-label">Solicitações</span><span class="nav-badge" id="nb-sm">0</span></div>
+      <div class="nav-section-label" style="margin-top:6px;">Planejamento</div>
+      <div class="nav-item" onclick="nav('preventivas')"><i class="fa fa-calendar-check"></i><span class="nav-label">Preventivas</span></div>
+      <div class="nav-item" onclick="nav('maquinas')"><i class="fa fa-industry"></i><span class="nav-label">Máquinas</span></div>
+      <div class="nav-section-label" style="margin-top:6px;">Suprimentos</div>
+      <div class="nav-item" onclick="nav('spareparts')"><i class="fa fa-boxes"></i><span class="nav-label">Spare Parts</span><span class="nav-badge" id="nb-parts">0</span></div>
+      <div class="nav-section-label" style="margin-top:6px;">Análise</div>
+      <div class="nav-item" onclick="nav('relatorios')"><i class="fa fa-chart-bar"></i><span class="nav-label">Relatórios</span></div>
+      <div class="nav-section-label" style="margin-top:6px;">Sistema</div>
+      <div class="nav-item" onclick="nav('config')"><i class="fa fa-cog"></i><span class="nav-label">Configurações</span></div>
+      <div class="nav-item" onclick="showLanding()"><i class="fa fa-external-link-alt"></i><span class="nav-label">Landing Page</span></div>
+    </div>
+    <div class="sidebar-footer">
+      <div class="user-card" onclick="nav('config')">
+        <div class="user-avatar" id="user-av">AD</div>
+        <div class="user-info">
+          <div class="user-name" id="user-name-label">Adm. Sistema</div>
+          <div class="user-role" id="user-role-label">Administrador</div>
+        </div>
+      </div>
+    </div>
+    <div class="sidebar-toggle" onclick="toggleSidebar()"><i class="fa fa-chevron-left" id="toggle-icon"></i></div>
+  </nav>
+
+  <div id="main">
+    <div id="topbar">
+      <div>
+        <div class="page-title" id="page-title">Dashboard</div>
+        <div class="page-breadcrumb" id="page-breadcrumb">MANTIS v2 / Dashboard</div>
+      </div>
+      <div class="topbar-actions">
+        <div class="system-time" id="sys-time"></div>
+        <div class="status-dot" title="Sistema Online"></div>
+        <button class="icon-btn" onclick="toggleNotif()" title="Notificações"><i class="fa fa-bell"></i><div class="notif-dot-indicator" id="notif-indicator" style="display:none;"></div></button>
+        <button class="icon-btn" onclick="toggleTV()" title="Modo TV/Fullscreen"><i class="fa fa-tv"></i></button>
+        <button class="icon-btn" onclick="exportDashPDF()" title="Exportar PDF"><i class="fa fa-file-pdf"></i></button>
+        <button class="btn btn-secondary btn-sm" onclick="logout()"><i class="fa fa-sign-out-alt"></i> Sair</button>
+      </div>
+    </div>
+
+    <!-- TICKER -->
+    <div class="ticker-wrap" id="ticker-wrap">
+      <div class="ticker" id="ticker-inner"></div>
+    </div>
+
+    <div id="content">
+
+      <!-- ======= DASHBOARD ======= -->
+      <div class="page active" id="page-dashboard">
+        <div class="kpi-grid" id="kpi-grid"></div>
+        <div class="grid-2-3">
+          <div class="card">
+            <div class="card-header"><i class="fa fa-chart-line text-accent"></i><span class="card-title">Horas Paradas — Últimos 6 Meses</span>
+              <select style="width:auto;padding:4px 8px;font-size:10px;" onchange="updateHorasChart(this.value)">
+                <option value="setor">Por Setor</option><option value="tipo">Por Tipo</option>
+              </select>
+            </div>
+            <div class="card-body">
+              <div class="chart-legend" id="horas-legend"></div>
+              <div class="chart-container chart-h200"><canvas id="chartHoras" role="img" aria-label="Horas paradas por setor">Horas paradas por setor nos últimos 6 meses.</canvas></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><i class="fa fa-chart-pie text-accent"></i><span class="card-title">Tipos de S.M.</span></div>
+            <div class="card-body">
+              <div class="chart-container chart-h200"><canvas id="chartTipos" role="img" aria-label="Distribuição por tipo">Distribuição por tipo de manutenção.</canvas></div>
+              <div class="chart-legend" style="margin-top:8px;" id="tipos-legend"></div>
+            </div>
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-header"><i class="fa fa-exclamation-triangle text-red"></i><span class="card-title">Alertas Críticos</span></div>
+            <div class="card-body" id="dash-alertas"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><i class="fa fa-calendar-times text-yellow"></i><span class="card-title">Preventivas Vencidas</span></div>
+            <div class="card-body" id="dash-prev-vencidas"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><i class="fa fa-boxes text-orange"></i><span class="card-title">Estoque Crítico</span></div>
+            <div class="card-body" id="dash-estoque"></div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><i class="fa fa-chart-bar text-accent"></i><span class="card-title">S.M. por Mês</span></div>
+            <div class="card-body"><div class="chart-container chart-h200"><canvas id="chartSM" role="img" aria-label="SM por mês">Solicitações abertas e concluídas por mês.</canvas></div></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><i class="fa fa-tachometer-alt text-accent"></i><span class="card-title">Disponibilidade por Máquina</span></div>
+            <div class="card-body" id="dash-disponib"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======= SOLICITAÇÕES ======= -->
+      <div class="page" id="page-solicitacoes">
+        <div class="flex-between mb-12" style="flex-wrap:wrap;gap:8px;">
+          <div class="search-bar" style="flex:1;min-width:180px;max-width:320px;">
+            <i class="fa fa-search"></i>
+            <input type="text" placeholder="Buscar S.M., máquina, setor..." id="sm-search" oninput="filterSM()">
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <select style="width:auto;padding:6px 8px;font-size:11px;" id="sm-f-status" onchange="filterSM()">
+              <option value="">Todos status</option>
+              <option>Aberta</option><option>Em andamento</option><option>Aguardando peça</option><option>Finalizada</option>
+            </select>
+            <select style="width:auto;padding:6px 8px;font-size:11px;" id="sm-f-prio" onchange="filterSM()">
+              <option value="">Toda prioridade</option>
+              <option>Crítica</option><option>Alta</option><option>Média</option><option>Baixa</option>
+            </select>
+            <select style="width:auto;padding:6px 8px;font-size:11px;" id="sm-f-tipo" onchange="filterSM()">
+              <option value="">Todos tipos</option>
+              <option>Corretiva</option><option>Preventiva</option><option>Preditiva</option><option>Melhoria</option>
+            </select>
+            <button class="btn btn-secondary btn-sm" onclick="exportExcel('sm')"><i class="fa fa-file-excel"></i></button>
+            <button class="btn btn-secondary btn-sm" onclick="exportExcel('pdf')"><i class="fa fa-file-pdf"></i></button>
+            <button class="btn btn-primary" onclick="openModalSM()"><i class="fa fa-plus"></i> Nova S.M.</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <i class="fa fa-clipboard-list text-accent"></i>
+            <span class="card-title">Solicitações de Manutenção</span>
+            <span class="badge badge-gray" id="sm-count-badge">0 registros</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Nº S.M.</th><th>Data</th><th>Solicitante</th><th>Setor</th><th>Máquina</th><th>Tipo</th><th>Prioridade</th><th>Status</th><th>Responsável</th><th>SLA</th><th>Ações</th></tr></thead>
+              <tbody id="sm-tbody"></tbody>
+            </table>
+          </div>
+          <div class="pagination" id="sm-pagination" style="padding:10px 14px;"></div>
+        </div>
+      </div>
+
+      <!-- ======= PREVENTIVAS ======= -->
+      <div class="page" id="page-preventivas">
+        <div class="flex-between mb-12" style="flex-wrap:wrap;gap:8px;">
+          <div style="display:flex;gap:5px;">
+            <button class="btn btn-secondary btn-sm" id="btn-vkanban" onclick="setPrevView('kanban')"><i class="fa fa-columns"></i> Kanban</button>
+            <button class="btn btn-secondary btn-sm" id="btn-vlista" onclick="setPrevView('lista')"><i class="fa fa-list"></i> Lista</button>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <select style="width:auto;padding:5px 8px;font-size:11px;" id="prev-f-setor" onchange="renderPreventivas()"><option value="">Todos setores</option><option>Produção</option><option>Galvanização</option><option>Acabamento</option><option>Utilidades</option><option>Expedição</option></select>
+            <button class="btn btn-primary" onclick="openModalPrev()"><i class="fa fa-plus"></i> Nova Preventiva</button>
+          </div>
+        </div>
+        <div id="prev-kanban-view">
+          <div class="kanban">
+            <div class="kanban-col" id="kcol-Agendada" ondragover="dragOver(event)" ondrop="dropCard(event,'Agendada')">
+              <div class="kanban-col-header"><i class="fa fa-clock text-muted" style="font-size:11px;"></i><span class="kanban-col-title">Agendada</span><span class="kanban-count" id="kc-Agendada">0</span></div>
+              <div class="kanban-body" id="kb-Agendada"></div>
+            </div>
+            <div class="kanban-col" id="kcol-Vencida" ondragover="dragOver(event)" ondrop="dropCard(event,'Vencida')">
+              <div class="kanban-col-header"><i class="fa fa-exclamation" style="color:var(--yellow);font-size:11px;"></i><span class="kanban-col-title" style="color:var(--yellow);">Vencida</span><span class="kanban-count" id="kc-Vencida">0</span></div>
+              <div class="kanban-body" id="kb-Vencida"></div>
+            </div>
+            <div class="kanban-col" id="kcol-Em execução" ondragover="dragOver(event)" ondrop="dropCard(event,'Em execução')">
+              <div class="kanban-col-header"><i class="fa fa-tools" style="color:var(--accent);font-size:11px;"></i><span class="kanban-col-title" style="color:var(--accent);">Em execução</span><span class="kanban-count" id="kc-Em execução">0</span></div>
+              <div class="kanban-body" id="kb-Em execução"></div>
+            </div>
+            <div class="kanban-col" id="kcol-Concluída" ondragover="dragOver(event)" ondrop="dropCard(event,'Concluída')">
+              <div class="kanban-col-header"><i class="fa fa-check" style="color:var(--green);font-size:11px;"></i><span class="kanban-col-title" style="color:var(--green);">Concluída</span><span class="kanban-count" id="kc-Concluída">0</span></div>
+              <div class="kanban-body" id="kb-Concluída"></div>
+            </div>
+          </div>
+        </div>
+        <div id="prev-lista-view" style="display:none;">
+          <div class="card">
+            <div class="card-header"><i class="fa fa-list text-accent"></i><span class="card-title">Lista de Preventivas</span></div>
+            <div class="table-wrap">
+              <table><thead><tr><th>Código</th><th>Máquina</th><th>Setor</th><th>Tipo</th><th>Freq.</th><th>Última</th><th>Próxima</th><th>Responsável</th><th>Status</th><th>Ações</th></tr></thead>
+              <tbody id="prev-tbody"></tbody></table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======= MÁQUINAS ======= -->
+      <div class="page" id="page-maquinas">
+        <div class="flex-between mb-12" style="flex-wrap:wrap;gap:8px;">
+          <div class="search-bar" style="flex:1;max-width:280px;">
+            <i class="fa fa-search"></i>
+            <input type="text" placeholder="Buscar máquina..." oninput="filterMaquinas(this.value)">
+          </div>
+          <div style="display:flex;gap:6px;">
+            <select style="width:auto;padding:5px 8px;font-size:11px;" onchange="filterMaquinas()">
+              <option value="">Todos setores</option><option>Produção</option><option>Galvanização</option><option>Acabamento</option><option>Utilidades</option><option>Expedição</option>
+            </select>
+            <button class="btn btn-primary" onclick="openModalMaquina()"><i class="fa fa-plus"></i> Nova Máquina</button>
+          </div>
+        </div>
+        <div class="machine-grid" id="machine-grid"></div>
+      </div>
+
+      <!-- ======= MÁQUINA DETALHE ======= -->
+      <div class="page" id="page-maquina-detail">
+        <div style="margin-bottom:10px;">
+          <button class="btn btn-secondary btn-sm" onclick="nav('maquinas')"><i class="fa fa-arrow-left"></i> Voltar</button>
+        </div>
+        <div id="maq-detail-content"></div>
+      </div>
+
+      <!-- ======= SPARE PARTS ======= -->
+      <div class="page" id="page-spareparts">
+        <div class="kpi-grid" id="parts-kpis" style="margin-bottom:12px;"></div>
+        <div class="flex-between mb-12" style="flex-wrap:wrap;gap:8px;">
+          <div class="search-bar" style="flex:1;max-width:280px;"><i class="fa fa-search"></i><input type="text" placeholder="Código, nome, fabricante..." oninput="filterParts(this.value)"></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <select style="width:auto;padding:5px 8px;font-size:11px;" onchange="filterParts()"><option value="">Todas categorias</option><option>Rolamento</option><option>Filtro</option><option>Vedação</option><option>Elétrico</option><option>Hidráulico</option><option>Pneumático</option><option>Lubrificante</option><option>Outros</option></select>
+            <button class="btn btn-secondary btn-sm" onclick="openModalMovimentacao()"><i class="fa fa-exchange-alt"></i> Movimentação</button>
+            <button class="btn btn-primary" onclick="openModalPart()"><i class="fa fa-plus"></i> Nova Peça</button>
+          </div>
+        </div>
+        <div class="grid-2-3" style="margin-bottom:12px;">
+          <div class="card"><div class="card-header"><i class="fa fa-chart-bar text-accent"></i><span class="card-title">Consumo Mensal (R$)</span></div><div class="card-body"><div class="chart-container chart-h160"><canvas id="chartConsumo" role="img" aria-label="Consumo mensal">Consumo mensal de peças.</canvas></div></div></div>
+          <div class="card"><div class="card-header"><i class="fa fa-sort-amount-down text-accent"></i><span class="card-title">Curva ABC</span></div><div class="card-body"><div class="chart-container chart-h160"><canvas id="chartABC" role="img" aria-label="Curva ABC">Curva ABC por valor.</canvas></div></div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><i class="fa fa-boxes text-accent"></i><span class="card-title">Inventário</span></div>
+          <div class="table-wrap">
+            <table><thead><tr><th>Código</th><th>Nome</th><th>Categoria</th><th>Fabricante</th><th>Qtd</th><th>Mín.</th><th>Localização</th><th>Custo Unit.</th><th>Valor Total</th><th>Ruptura</th><th>Status</th><th>Ações</th></tr></thead>
+            <tbody id="parts-tbody"></tbody></table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======= RELATÓRIOS ======= -->
+      <div class="page" id="page-relatorios">
+        <div class="grid-2">
+          <div class="card"><div class="card-header"><i class="fa fa-chart-area text-accent"></i><span class="card-title">MTTR e MTBF — 2025</span></div><div class="card-body"><div class="chart-container chart-h220"><canvas id="chartMTTR" role="img" aria-label="MTTR MTBF">Evolução MTTR MTBF 2025.</canvas></div></div></div>
+          <div class="card"><div class="card-header"><i class="fa fa-dollar-sign text-accent"></i><span class="card-title">Custo por Setor</span></div><div class="card-body"><div class="chart-container chart-h220"><canvas id="chartCusto" role="img" aria-label="Custo por setor">Custo por setor.</canvas></div></div></div>
+        </div>
+        <div class="grid-3">
+          <div class="card"><div class="card-header"><i class="fa fa-users text-accent"></i><span class="card-title">S.M. por Técnico</span></div><div class="card-body"><div class="chart-container chart-h160"><canvas id="chartTecnico" role="img" aria-label="SM por técnico">SM por técnico.</canvas></div></div></div>
+          <div class="card"><div class="card-header"><i class="fa fa-history text-accent"></i><span class="card-title">Causa Raiz</span></div><div class="card-body"><div class="chart-container chart-h160"><canvas id="chartCausa" role="img" aria-label="Causa raiz">Falhas por causa raiz.</canvas></div></div></div>
+          <div class="card"><div class="card-header"><i class="fa fa-calendar-week text-accent"></i><span class="card-title">Falhas por Dia</span></div><div class="card-body"><div class="chart-container chart-h160"><canvas id="chartDiaSem" role="img" aria-label="Falhas por dia">Falhas por dia da semana.</canvas></div></div></div>
+        </div>
+      </div>
+
+      <!-- ======= CONFIG ======= -->
+      <div class="page" id="page-config">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><i class="fa fa-users-cog text-accent"></i><span class="card-title">Usuários e Permissões</span></div>
+            <div class="card-body">
+              <table><thead><tr><th>Nome</th><th>Email</th><th>Perfil</th><th>Empresa</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td>Adm. Sistema</td><td>admin@mantis.ind</td><td><span class="badge badge-red">Admin</span></td><td>Galvani S.A.</td><td><span class="badge badge-green">Ativo</span></td></tr>
+                <tr><td>João Silva</td><td>joao@mantis.ind</td><td><span class="badge badge-accent">Técnico</span></td><td>Galvani S.A.</td><td><span class="badge badge-green">Ativo</span></td></tr>
+                <tr><td>Marco Técnico</td><td>marco@mantis.ind</td><td><span class="badge badge-accent">Técnico</span></td><td>Galvani S.A.</td><td><span class="badge badge-green">Ativo</span></td></tr>
+                <tr><td>Supervisor QA</td><td>sup@metalplast.ind</td><td><span class="badge badge-gray">Visualização</span></td><td>MetalPlast Ltda</td><td><span class="badge badge-yellow">Inativo</span></td></tr>
+              </tbody></table>
+              <div style="margin-top:12px;"><button class="btn btn-primary btn-sm"><i class="fa fa-plus"></i> Adicionar Usuário</button></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><i class="fa fa-sliders-h text-accent"></i><span class="card-title">Parâmetros do Sistema</span></div>
+            <div class="card-body">
+              <div class="form-grid">
+                <div class="form-group"><label>EMPRESA</label><input type="text" id="cfg-empresa" value="Galvani Indústria S.A."></div>
+                <div class="form-group"><label>TENANT ID</label><input type="text" value="galvani" readonly style="color:var(--accent);font-family:var(--mono);"></div>
+                <div class="form-group"><label>META DISPONIBILIDADE (%)</label><input type="number" id="cfg-disp" value="95"></div>
+                <div class="form-group"><label>META MTTR (h)</label><input type="number" id="cfg-mttr" value="4"></div>
+                <div class="form-group"><label>ALERTA PREV. (dias antes)</label><input type="number" value="7"></div>
+                <div class="form-group"><label>BACKEND</label>
+                  <select><option>LocalStorage (Demo)</option><option>Supabase</option><option>Firebase</option><option>API REST</option></select>
+                </div>
+                <div class="form-group full"><label>OBSERVAÇÕES</label><textarea>MANTIS CMMS v2 — Commercial Edition. Galvani Indústria S.A.</textarea></div>
+              </div>
+              <div style="margin-top:12px;display:flex;gap:6px;">
+                <button class="btn btn-primary" onclick="saveConfig()"><i class="fa fa-save"></i> Salvar</button>
+                <button class="btn btn-secondary" onclick="clearAllData()"><i class="fa fa-trash"></i> Limpar dados demo</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:14px;">
+          <div class="card-header"><i class="fa fa-database text-accent"></i><span class="card-title">Arquitetura e Integração</span></div>
+          <div class="card-body">
+            <div class="grid-3">
+              <div style="background:var(--bg-input);border-radius:var(--radius);padding:12px;">
+                <div style="font-size:10px;color:var(--accent);font-family:var(--mono);margin-bottom:6px;">CAMADA DE REPOSITÓRIO</div>
+                <div style="font-size:11px;color:var(--text-secondary);line-height:1.6;">Todos os dados passam por <code style="background:var(--border);padding:1px 4px;border-radius:3px;font-size:10px;">Repository.js</code>. Para migrar para Supabase, substitua apenas as funções de leitura/escrita.</div>
+              </div>
+              <div style="background:var(--bg-input);border-radius:var(--radius);padding:12px;">
+                <div style="font-size:10px;color:var(--green);font-family:var(--mono);margin-bottom:6px;">PERSISTÊNCIA ATUAL</div>
+                <div style="font-size:11px;color:var(--text-secondary);line-height:1.6;">LocalStorage estruturado por <code style="background:var(--border);padding:1px 4px;border-radius:3px;font-size:10px;">tenantId</code>. Dados não são perdidos ao recarregar a página.</div>
+              </div>
+              <div style="background:var(--bg-input);border-radius:var(--radius);padding:12px;">
+                <div style="font-size:10px;color:var(--purple);font-family:var(--mono);margin-bottom:6px;">MULTITENANCY</div>
+                <div style="font-size:11px;color:var(--text-secondary);line-height:1.6;">Cada empresa possui namespace isolado no storage. Pronto para SaaS real com separação de dados por tenant.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div>
+</div>
+
+<!-- ========= MODALS ========= -->
+
+<!-- NOVA SM -->
+<div class="modal-overlay" id="modal-sm">
+  <div class="modal">
+    <div class="modal-header"><i class="fa fa-clipboard-list text-accent"></i><span class="modal-title" id="msmtitle">Nova S.M.</span><button class="icon-btn" onclick="closeModal('modal-sm')"><i class="fa fa-times"></i></button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>Nº S.M.</label><input type="text" id="sm-num" readonly style="color:var(--accent);font-family:var(--mono);"></div>
+        <div class="form-group"><label>DATA</label><input type="date" id="sm-data"></div>
+        <div class="form-group"><label>SOLICITANTE</label><input type="text" id="sm-solicitante" placeholder="Nome do solicitante"></div>
+        <div class="form-group"><label>SETOR</label><select id="sm-setor"><option>Produção</option><option>Galvanização</option><option>Acabamento</option><option>Utilidades</option><option>Expedição</option></select></div>
+        <div class="form-group"><label>MÁQUINA</label><select id="sm-maquina"></select></div>
+        <div class="form-group"><label>TIPO</label><select id="sm-tipo"><option>Corretiva</option><option>Preventiva</option><option>Preditiva</option><option>Melhoria</option></select></div>
+        <div class="form-group"><label>PRIORIDADE</label><select id="sm-prioridade"><option>Crítica</option><option>Alta</option><option>Média</option><option>Baixa</option></select></div>
+        <div class="form-group"><label>RESPONSÁVEL</label><select id="sm-responsavel"><option>João Silva</option><option>Marco Técnico</option><option>Carlos Maint.</option><option>Pedro Elétrica</option></select></div>
+        <div class="form-group"><label>STATUS</label><select id="sm-status"><option>Aberta</option><option>Em andamento</option><option>Aguardando peça</option><option>Finalizada</option></select></div>
+        <div class="form-group"><label>TEMPO PARADA (h)</label><input type="number" id="sm-tempo" step="0.5" placeholder="0.0"></div>
+        <div class="form-group full"><label>DESCRIÇÃO</label><textarea id="sm-desc" placeholder="Descreva o problema encontrado..."></textarea></div>
+        <div class="form-group full"><label>OBSERVAÇÕES</label><textarea id="sm-obs" placeholder="Observações adicionais..."></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('modal-sm')">Cancelar</button><button class="btn btn-primary" onclick="saveSM()"><i class="fa fa-save"></i> Salvar S.M.</button></div>
+  </div>
+</div>
+
+<!-- DETALHE SM -->
+<div class="modal-overlay" id="modal-sm-detail">
+  <div class="modal modal-lg">
+    <div class="modal-header"><i class="fa fa-info-circle text-accent"></i><span class="modal-title" id="sm-detail-title">S.M. Detalhes</span><button class="icon-btn" onclick="closeModal('modal-sm-detail')"><i class="fa fa-times"></i></button></div>
+    <div class="modal-body">
+      <div class="modal-tabs">
+        <div class="modal-tab active" onclick="switchTab(this,'t-info')">Informações</div>
+        <div class="modal-tab" onclick="switchTab(this,'t-timeline')">Timeline</div>
+        <div class="modal-tab" onclick="switchTab(this,'t-comments')">Comentários</div>
+        <div class="modal-tab" onclick="switchTab(this,'t-sla')">SLA</div>
+      </div>
+      <div class="tab-content active" id="t-info"><div id="sm-detail-info"></div></div>
+      <div class="tab-content" id="t-timeline"><div id="sm-detail-timeline"></div></div>
+      <div class="tab-content" id="t-comments">
+        <div id="sm-detail-comments"></div>
+        <div class="divider"></div>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <textarea id="new-comment" placeholder="Adicionar comentário interno..." style="flex:1;min-height:60px;"></textarea>
+          <button class="btn btn-primary btn-sm" style="align-self:flex-end;" onclick="addComment()"><i class="fa fa-paper-plane"></i></button>
+        </div>
+      </div>
+      <div class="tab-content" id="t-sla"><div id="sm-detail-sla"></div></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-sm-detail')">Fechar</button>
+      <button class="btn btn-secondary btn-sm" onclick="printSM()"><i class="fa fa-print"></i> Imprimir</button>
+      <button class="btn btn-success btn-sm" id="btn-finalizar-sm" onclick="finalizarSM()"><i class="fa fa-check"></i> Finalizar S.M.</button>
+    </div>
+  </div>
+</div>
+
+<!-- NOVA PREVENTIVA -->
+<div class="modal-overlay" id="modal-prev">
+  <div class="modal">
+    <div class="modal-header"><i class="fa fa-calendar-check text-accent"></i><span class="modal-title">Nova Preventiva</span><button class="icon-btn" onclick="closeModal('modal-prev')"><i class="fa fa-times"></i></button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>CÓDIGO</label><input type="text" id="prev-cod" placeholder="PREV-011"></div>
+        <div class="form-group"><label>MÁQUINA</label><select id="prev-maq"></select></div>
+        <div class="form-group"><label>SETOR</label><select id="prev-setor"><option>Produção</option><option>Galvanização</option><option>Acabamento</option><option>Utilidades</option></select></div>
+        <div class="form-group"><label>TIPO ATIVIDADE</label><input type="text" id="prev-tipo" placeholder="Troca de Óleo, Inspeção..."></div>
+        <div class="form-group"><label>CONTROLE POR</label><select id="prev-ctrl"><option>Dias</option><option>Horas</option><option>Ciclos</option></select></div>
+        <div class="form-group"><label>FREQUÊNCIA</label><input type="number" id="prev-freq" placeholder="30"></div>
+        <div class="form-group"><label>RESPONSÁVEL</label><select id="prev-resp"><option>João Silva</option><option>Marco Técnico</option><option>Carlos Maint.</option><option>Pedro Elétrica</option></select></div>
+        <div class="form-group"><label>STATUS</label><select id="prev-stat"><option>Agendada</option><option>Em execução</option><option>Concluída</option><option>Vencida</option></select></div>
+        <div class="form-group"><label>ÚLTIMA EXECUÇÃO</label><input type="date" id="prev-ultima"></div>
+        <div class="form-group full"><label>CHECKLIST (uma atividade por linha)</label><textarea id="prev-checklist" placeholder="Verificar nível de óleo&#10;Limpar filtros&#10;Apertar bornes elétricos..." style="min-height:90px;"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('modal-prev')">Cancelar</button><button class="btn btn-primary" onclick="savePrev()"><i class="fa fa-save"></i> Salvar</button></div>
+  </div>
+</div>
+
+<!-- DETALHE PREVENTIVA -->
+<div class="modal-overlay" id="modal-prev-detail">
+  <div class="modal modal-lg">
+    <div class="modal-header"><i class="fa fa-calendar-check text-accent"></i><span class="modal-title" id="prev-detail-title">Preventiva</span><button class="icon-btn" onclick="closeModal('modal-prev-detail')"><i class="fa fa-times"></i></button></div>
+    <div class="modal-body" id="prev-detail-body"></div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('modal-prev-detail')">Fechar</button><button class="btn btn-success btn-sm" onclick="concludePrev()"><i class="fa fa-check"></i> Marcar Concluída</button></div>
+  </div>
+</div>
+
+<!-- NOVA PEÇA -->
+<div class="modal-overlay" id="modal-part">
+  <div class="modal">
+    <div class="modal-header"><i class="fa fa-cog text-accent"></i><span class="modal-title">Nova Peça / Spare Part</span><button class="icon-btn" onclick="closeModal('modal-part')"><i class="fa fa-times"></i></button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>CÓDIGO</label><input type="text" id="part-cod"></div>
+        <div class="form-group"><label>NOME</label><input type="text" id="part-nome" placeholder="Nome da peça"></div>
+        <div class="form-group"><label>CATEGORIA</label><select id="part-cat"><option>Rolamento</option><option>Filtro</option><option>Vedação</option><option>Elétrico</option><option>Hidráulico</option><option>Pneumático</option><option>Lubrificante</option><option>Outros</option></select></div>
+        <div class="form-group"><label>FABRICANTE</label><input type="text" id="part-fab" placeholder="SKF, Parker..."></div>
+        <div class="form-group"><label>MÁQUINA COMPATÍVEL</label><input type="text" id="part-maq" placeholder="TC-01, HP-02..."></div>
+        <div class="form-group"><label>FORNECEDOR</label><input type="text" id="part-forn"></div>
+        <div class="form-group"><label>QUANTIDADE</label><input type="number" id="part-qtd" value="0"></div>
+        <div class="form-group"><label>ESTOQUE MÍNIMO</label><input type="number" id="part-min" value="5"></div>
+        <div class="form-group"><label>CUSTO UNITÁRIO (R$)</label><input type="number" id="part-custo" step="0.01" value="0"></div>
+        <div class="form-group"><label>LOCALIZAÇÃO</label><input type="text" id="part-loc" placeholder="Prateleira A3"></div>
+        <div class="form-group"><label>CONSUMO MENSAL ESTIMADO</label><input type="number" id="part-consumo" value="1"></div>
+        <div class="form-group"><label>LEAD TIME REPOSIÇÃO (dias)</label><input type="number" id="part-lead" value="7"></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('modal-part')">Cancelar</button><button class="btn btn-primary" onclick="savePart()"><i class="fa fa-save"></i> Salvar</button></div>
+  </div>
+</div>
+
+<!-- MOVIMENTAÇÃO -->
+<div class="modal-overlay" id="modal-mov">
+  <div class="modal">
+    <div class="modal-header"><i class="fa fa-exchange-alt text-accent"></i><span class="modal-title">Movimentação de Estoque</span><button class="icon-btn" onclick="closeModal('modal-mov')"><i class="fa fa-times"></i></button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>TIPO</label><select id="mov-tipo"><option>Entrada</option><option>Saída</option><option>Reserva</option></select></div>
+        <div class="form-group"><label>PEÇA</label><select id="mov-peca"></select></div>
+        <div class="form-group"><label>QUANTIDADE</label><input type="number" id="mov-qtd" value="1" min="1"></div>
+        <div class="form-group"><label>S.M. VINCULADA</label><input type="text" id="mov-sm" placeholder="SM-00001 (opcional)"></div>
+        <div class="form-group full"><label>MOTIVO</label><textarea id="mov-motivo" placeholder="Descreva o motivo da movimentação..."></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('modal-mov')">Cancelar</button><button class="btn btn-primary" onclick="saveMov()"><i class="fa fa-save"></i> Registrar</button></div>
+  </div>
+</div>
+
+<!-- NOVA MÁQUINA -->
+<div class="modal-overlay" id="modal-maquina">
+  <div class="modal">
+    <div class="modal-header"><i class="fa fa-industry text-accent"></i><span class="modal-title">Nova Máquina</span><button class="icon-btn" onclick="closeModal('modal-maquina')"><i class="fa fa-times"></i></button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>CÓDIGO</label><input type="text" id="maq-cod" placeholder="TC-02"></div>
+        <div class="form-group"><label>NOME</label><input type="text" id="maq-nome" placeholder="Nome da máquina"></div>
+        <div class="form-group"><label>SETOR</label><select id="maq-setor"><option>Produção</option><option>Galvanização</option><option>Acabamento</option><option>Utilidades</option><option>Expedição</option></select></div>
+        <div class="form-group"><label>FABRICANTE</label><input type="text" id="maq-fab"></div>
+        <div class="form-group"><label>MODELO</label><input type="text" id="maq-modelo"></div>
+        <div class="form-group"><label>Nº PATRIMÔNIO</label><input type="text" id="maq-pat" placeholder="PAT-013"></div>
+        <div class="form-group"><label>STATUS</label><select id="maq-status"><option>Operando</option><option>Parada</option><option>Manutenção</option></select></div>
+        <div class="form-group"><label>ANO FABRICAÇÃO</label><input type="number" id="maq-ano" placeholder="2020"></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('modal-maquina')">Cancelar</button><button class="btn btn-primary" onclick="saveMaquina()"><i class="fa fa-save"></i> Salvar</button></div>
+  </div>
+</div>
+
+<!-- QR CODE -->
+<div class="modal-overlay" id="modal-qr">
+  <div class="modal" style="max-width:380px;">
+    <div class="modal-header"><i class="fa fa-qrcode text-accent"></i><span class="modal-title" id="qr-title">QR Code</span><button class="icon-btn" onclick="closeModal('modal-qr')"><i class="fa fa-times"></i></button></div>
+    <div class="modal-body" style="text-align:center;">
+      <div id="qr-display" style="display:flex;align-items:center;justify-content:center;padding:20px;background:#fff;border-radius:var(--radius);margin-bottom:12px;"></div>
+      <div id="qr-info" style="font-size:11px;color:var(--text-secondary);"></div>
+      <div style="margin-top:12px;font-size:10px;color:var(--text-muted);">Escaneie para acessar a ficha desta máquina</div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('modal-qr')">Fechar</button><button class="btn btn-primary btn-sm" onclick="printQR()"><i class="fa fa-print"></i> Imprimir QR</button></div>
+  </div>
+</div>
+
+<!-- ESQUECI SENHA -->
+<div class="modal-overlay" id="modal-forgot">
+  <div class="modal" style="max-width:380px;">
+    <div class="modal-header"><i class="fa fa-key text-accent"></i><span class="modal-title">Recuperar Senha</span><button class="icon-btn" onclick="closeModal('modal-forgot')"><i class="fa fa-times"></i></button></div>
+    <div class="modal-body">
+      <div class="form-group"><label>E-MAIL CADASTRADO</label><input type="email" id="forgot-email" placeholder="seu@email.com"></div>
+      <div style="margin-top:10px;font-size:11px;color:var(--text-muted);">Em produção, um e-mail de recuperação seria enviado. Na versão demo, a senha é qualquer valor.</div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('modal-forgot')">Cancelar</button><button class="btn btn-primary" onclick="sendForgot()"><i class="fa fa-paper-plane"></i> Enviar</button></div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// MANTIS CMMS v2 — ARCHITECTURE
+// Layers: Repository → Service → UI
+// ============================================================
+
+// ---- REPOSITORY LAYER (abstração de persistência) ----
+const TENANT_KEY = 'mantis_tenant';
+let TENANT = 'galvani';
+
+// Neutraliza HTML/aspas em qualquer texto antes de chegar às telas (XSS)
+function limpar(v){
+  if(typeof v==='string') return v.replace(/</g,'‹').replace(/>/g,'›').replace(/"/g,'”').replace(/['`]/g,'’').replace(/\\/g,'/').replace(/&(?=#?\w+;)/g,'＆');
+  if(Array.isArray(v)) return v.map(limpar);
+  if(v&&typeof v==='object') return Object.fromEntries(Object.entries(v).map(([k,x])=>[limpar(k),limpar(x)]));
+  return v;
+}
+const COLECOES=['solicitacoes','preventivas','maquinas','spareparts','notificacoes','config'];
+const copia=v=>JSON.parse(JSON.stringify(v));
+
+// Persistência no Supabase (tabela mantis_registros): um registro por linha
+const Repo = {
+  mem:{}, fila:Promise.resolve(),
+  get(name, fallback=[]){ return name in this.mem ? copia(this.mem[name]) : fallback; },
+  _linhas(name,data){ return new Map((name==='config'?[{...data,id:'config'}]:data).map(x=>[String(x.id),x])); },
+  async carregar(){
+    const todas=[];
+    for(let de=0;;de+=1000){
+      const {data,error}=await window.supabase.from('mantis_registros').select('colecao,id,dados').order('colecao').order('id').range(de,de+999);
+      if(error) throw error;
+      todas.push(...data);
+      if(data.length<1000) break;
+    }
+    this.mem={};
+    COLECOES.filter(c=>c!=='config').forEach(c=>{
+      const itens=todas.filter(r=>r.colecao===c).map(r=>limpar(r.dados));
+      itens.sort((a,b)=>String(a.id).localeCompare(String(b.id),'pt-BR',{numeric:true}));
+      if(c==='solicitacoes') itens.reverse();
+      this.mem[c]=itens;
+    });
+    const cfg=todas.find(r=>r.colecao==='config');
+    if(cfg) this.mem.config=limpar(cfg.dados);
+    return todas.length;
+  },
+  set(name,data){
+    const novo=limpar(copia(data));
+    const antes=name in this.mem ? this._linhas(name,this.mem[name]) : new Map();
+    const depois=this._linhas(name,novo);
+    this.mem[name]=novo;
+    const inclui=[], altera=[], exclui=[...antes.keys()].filter(id=>!depois.has(id));
+    depois.forEach((dados,id)=>{
+      if(!antes.has(id)) inclui.push({empresa_id:TENANT,colecao:name,id,dados});
+      else if(JSON.stringify(antes.get(id))!==JSON.stringify(dados)) altera.push({id,dados});
+    });
+    this.fila=this.fila.then(()=>this._gravar(name,inclui,altera,exclui)).catch(e=>this._falhou(e));
+  },
+  async _gravar(name,inclui,altera,exclui){
+    const tabela=()=>window.supabase.from('mantis_registros');
+    const conferir=(r,n)=>{ if(r.error) throw r.error; if(r.data.length<n) throw new Error('sem permissão'); };
+    if(inclui.length) conferir(await tabela().insert(inclui).select('id'),inclui.length);
+    for(const a of altera) conferir(await tabela().update({dados:a.dados,atualizado_em:new Date().toISOString()}).eq('colecao',name).eq('id',a.id).select('id'),1);
+    if(exclui.length) conferir(await tabela().delete().eq('colecao',name).in('id',exclui).select('id'),exclui.length);
+  },
+  async _falhou(e){
+    console.error('[Repo]',e);
+    showToast('Não foi possível salvar. Recarregando os dados do servidor.','error');
+    try{ await this.carregar(); initViews(); }catch(x){ console.error(x); }
+  },
+  getConfig(){ return this.get('config',{empresa:'Galvani Indústria S.A.',dispMeta:95,mttrMeta:4}); },
+  setConfig(cfg){ this.set('config',cfg); },
+};
+// Próximo código = maior número existente + 1 (evita repetir após exclusões)
+const proximo=arr=>arr.reduce((m,x)=>Math.max(m,parseInt(String(x.id).replace(/\D/g,''),10)||0),0)+1;
+
+// ---- SEED DATA ----
+const SEED = {
+  solicitacoes:[
+    {id:'SM-00001',tenantId:'galvani',data:'2025-06-01',solicitante:'Paulo Mendes',setor:'Produção',maquina:'Prensa HP-02',tipo:'Corretiva',prioridade:'Crítica',status:'Em andamento',responsavel:'João Silva',tempo:2.5,desc:'Falha no cilindro hidráulico principal. Máquina parada sem produção.',obs:'Aguardando diagnóstico.',slaH:2,abertura:'2025-06-01T08:00:00',comments:[{autor:'João Silva',av:'JS',texto:'Cilindro inspecionado. Vedação rompida. Aguardando peça.',time:'2025-06-01T10:30:00'}]},
+    {id:'SM-00002',tenantId:'galvani',data:'2025-06-01',solicitante:'Carlos Ramos',setor:'Utilidades',maquina:'Compressor CP-03',tipo:'Corretiva',prioridade:'Crítica',status:'Aberta',responsavel:'Marco Técnico',tempo:0.75,desc:'Alta temperatura no compressor. Alarme disparado.',obs:'',slaH:2,abertura:'2025-06-01T09:00:00',comments:[]},
+    {id:'SM-00003',tenantId:'galvani',data:'2025-05-30',solicitante:'Maria Costa',setor:'Galvanização',maquina:'Tanque Galv TG-01',tipo:'Preventiva',prioridade:'Alta',status:'Finalizada',responsavel:'Carlos Maint.',tempo:1.5,desc:'Troca de anodos e limpeza de contatos.',obs:'Executado conforme plano.',slaH:8,abertura:'2025-05-30T07:00:00',encerramento:'2025-05-30T13:30:00',comments:[]},
+    {id:'SM-00004',tenantId:'galvani',data:'2025-05-29',solicitante:'Fernanda Lima',setor:'Produção',maquina:'Torno CNC TC-01',tipo:'Preditiva',prioridade:'Média',status:'Finalizada',responsavel:'João Silva',tempo:0,desc:'Análise de vibração e alinhamento de eixo.',obs:'Dentro dos parâmetros.',slaH:24,abertura:'2025-05-29T08:00:00',encerramento:'2025-05-29T11:00:00',comments:[]},
+    {id:'SM-00005',tenantId:'galvani',data:'2025-05-28',solicitante:'Ricardo Alves',setor:'Acabamento',maquina:'Estufa ES-02',tipo:'Corretiva',prioridade:'Alta',status:'Aguardando peça',responsavel:'Pedro Elétrica',tempo:6,desc:'Queima do elemento resistivo. Temperatura instável.',obs:'Peça solicitada. Prazo: 3 dias.',slaH:4,abertura:'2025-05-28T10:00:00',comments:[]},
+    {id:'SM-00006',tenantId:'galvani',data:'2025-05-27',solicitante:'Ana Pereira',setor:'Expedição',maquina:'Ponte Rolante CR-01',tipo:'Melhoria',prioridade:'Baixa',status:'Aberta',responsavel:'Marco Técnico',tempo:0,desc:'Vibração anormal nos trilhos.',obs:'',slaH:72,abertura:'2025-05-27T14:00:00',comments:[]},
+    {id:'SM-00007',tenantId:'galvani',data:'2025-05-26',solicitante:'Paulo Mendes',setor:'Produção',maquina:'Fresadora FM-01',tipo:'Preventiva',prioridade:'Média',status:'Finalizada',responsavel:'Carlos Maint.',tempo:2,desc:'Troca de óleo e ajuste de folga.',obs:'Preventiva no prazo.',slaH:8,abertura:'2025-05-26T07:00:00',encerramento:'2025-05-26T10:30:00',comments:[]},
+    {id:'SM-00008',tenantId:'galvani',data:'2025-05-25',solicitante:'Jorge Silva',setor:'Galvanização',maquina:'Tanque Decap TD-01',tipo:'Corretiva',prioridade:'Alta',status:'Finalizada',responsavel:'João Silva',tempo:3,desc:'Bomba sem pressão. Troca do impelidor.',obs:'Operação normal.',slaH:4,abertura:'2025-05-25T09:00:00',encerramento:'2025-05-25T14:00:00',comments:[]},
+    {id:'SM-00009',tenantId:'galvani',data:'2025-05-24',solicitante:'Carla Matos',setor:'Produção',maquina:'Injetora INJ-01',tipo:'Preditiva',prioridade:'Baixa',status:'Finalizada',responsavel:'Pedro Elétrica',tempo:0,desc:'Termografia do painel elétrico.',obs:'Sem anomalias.',slaH:24,abertura:'2025-05-24T08:00:00',encerramento:'2025-05-24T12:00:00',comments:[]},
+    {id:'SM-00010',tenantId:'galvani',data:'2025-05-23',solicitante:'Marcos F.',setor:'Utilidades',maquina:'Compressor CP-03',tipo:'Preventiva',prioridade:'Média',status:'Finalizada',responsavel:'Carlos Maint.',tempo:4,desc:'Troca de filtros e correias.',obs:'Preventiva 500h concluída.',slaH:8,abertura:'2025-05-23T07:00:00',encerramento:'2025-05-23T14:00:00',comments:[]},
+    {id:'SM-00011',tenantId:'galvani',data:'2025-05-22',solicitante:'Luiz Carlos',setor:'Produção',maquina:'Serra Fita SF-01',tipo:'Corretiva',prioridade:'Média',status:'Finalizada',responsavel:'João Silva',tempo:1.5,desc:'Lâmina quebrada. Troca e alinhamento.',obs:'',slaH:4,abertura:'2025-05-22T10:00:00',encerramento:'2025-05-22T13:30:00',comments:[]},
+    {id:'SM-00012',tenantId:'galvani',data:'2025-05-21',solicitante:'Sandra Rocha',setor:'Acabamento',maquina:'Estufa ES-02',tipo:'Preventiva',prioridade:'Baixa',status:'Finalizada',responsavel:'Marco Técnico',tempo:2,desc:'Limpeza e calibração de termostato.',obs:'OK.',slaH:24,abertura:'2025-05-21T08:00:00',encerramento:'2025-05-21T12:00:00',comments:[]},
+    {id:'SM-00013',tenantId:'galvani',data:'2025-05-20',solicitante:'Bruno Gomes',setor:'Produção',maquina:'Retífica RT-01',tipo:'Corretiva',prioridade:'Alta',status:'Finalizada',responsavel:'Carlos Maint.',tempo:5,desc:'Spindle com vibração excessiva.',obs:'Rolamentos substituídos.',slaH:4,abertura:'2025-05-20T09:00:00',encerramento:'2025-05-20T17:00:00',comments:[]},
+    {id:'SM-00014',tenantId:'galvani',data:'2025-05-19',solicitante:'Tatiana M.',setor:'Produção',maquina:'Fresadora FM-01',tipo:'Melhoria',prioridade:'Baixa',status:'Finalizada',responsavel:'Pedro Elétrica',tempo:0,desc:'Instalação de proteção no eixo Z.',obs:'',slaH:72,abertura:'2025-05-19T10:00:00',encerramento:'2025-05-20T11:00:00',comments:[]},
+    {id:'SM-00015',tenantId:'galvani',data:'2025-05-18',solicitante:'Paulo Mendes',setor:'Expedição',maquina:'Guincho GN-02',tipo:'Preventiva',prioridade:'Alta',status:'Finalizada',responsavel:'João Silva',tempo:3,desc:'Inspeção do cabo, freio e limitadores.',obs:'NR-11 atendida.',slaH:8,abertura:'2025-05-18T07:00:00',encerramento:'2025-05-18T13:00:00',comments:[]},
+    {id:'SM-00016',tenantId:'galvani',data:'2025-05-17',solicitante:'Roberto F.',setor:'Galvanização',maquina:'Tanque Galv TG-01',tipo:'Corretiva',prioridade:'Média',status:'Finalizada',responsavel:'Marco Técnico',tempo:2,desc:'Nível de zinco abaixo do mínimo.',obs:'',slaH:4,abertura:'2025-05-17T09:00:00',encerramento:'2025-05-17T13:00:00',comments:[]},
+    {id:'SM-00017',tenantId:'galvani',data:'2025-05-16',solicitante:'Camila S.',setor:'Produção',maquina:'Torno CNC TC-01',tipo:'Preditiva',prioridade:'Média',status:'Finalizada',responsavel:'Carlos Maint.',tempo:0,desc:'Coleta de óleo para análise.',obs:'OK. Próxima em 90 dias.',slaH:24,abertura:'2025-05-16T08:00:00',encerramento:'2025-05-16T10:00:00',comments:[]},
+    {id:'SM-00018',tenantId:'galvani',data:'2025-06-01',solicitante:'Felipe R.',setor:'Produção',maquina:'Injetora INJ-01',tipo:'Corretiva',prioridade:'Alta',status:'Em andamento',responsavel:'Pedro Elétrica',tempo:1,desc:'Falha intermitente no inversor de frequência.',obs:'Investigando parâmetros.',slaH:4,abertura:'2025-06-01T11:00:00',comments:[]},
+    {id:'SM-00019',tenantId:'galvani',data:'2025-06-02',solicitante:'Giovana P.',setor:'Galvanização',maquina:'Tanque Decap TD-01',tipo:'Preventiva',prioridade:'Baixa',status:'Aberta',responsavel:'Carlos Maint.',tempo:0,desc:'Limpeza semestral dos eletrodos.',obs:'',slaH:72,abertura:'2025-06-02T08:00:00',comments:[]},
+    {id:'SM-00020',tenantId:'galvani',data:'2025-06-02',solicitante:'Henrique L.',setor:'Produção',maquina:'Prensa HP-02',tipo:'Corretiva',prioridade:'Crítica',status:'Em andamento',responsavel:'João Silva',tempo:2.5,desc:'Vazamento de óleo no manifold.',obs:'Vedações a trocar.',slaH:2,abertura:'2025-06-02T07:00:00',comments:[]},
+  ],
+  preventivas:[
+    {id:'PREV-001',maquina:'Torno CNC TC-01',setor:'Produção',tipo:'Troca de Óleo',ctrl:'Dias',freq:90,ultima:'2025-03-10',proxima:'2025-06-08',responsavel:'Carlos Maint.',status:'Vencida',checklist:['Drenar óleo antigo','Limpar bujão magnético','Preencher com ISO 46','Verificar nível','Testar funcionamento'],checkDone:[]},
+    {id:'PREV-002',maquina:'Compressor CP-03',setor:'Utilidades',tipo:'Filtros e Correias',ctrl:'Horas',freq:500,ultima:'2025-05-23',proxima:'2025-07-15',responsavel:'Marco Técnico',status:'Agendada',checklist:['Trocar filtro de ar','Trocar filtro de óleo','Verificar tensão das correias','Trocar correias se necessário'],checkDone:[]},
+    {id:'PREV-003',maquina:'Prensa HP-02',setor:'Produção',tipo:'Sistema Hidráulico',ctrl:'Dias',freq:30,ultima:'2025-04-15',proxima:'2025-05-15',responsavel:'João Silva',status:'Vencida',checklist:['Verificar pressão do sistema','Inspecionar mangueiras','Checar nível de óleo','Verificar vazamentos','Testar válvulas'],checkDone:[]},
+    {id:'PREV-004',maquina:'Estufa ES-02',setor:'Acabamento',tipo:'Limpeza Filtros',ctrl:'Dias',freq:60,ultima:'2025-04-22',proxima:'2025-05-22',responsavel:'Carlos Maint.',status:'Vencida',checklist:['Limpar filtros de ar','Calibrar termostatos','Verificar elementos resistivos'],checkDone:[]},
+    {id:'PREV-005',maquina:'Ponte Rolante CR-01',setor:'Expedição',tipo:'Inspeção NR-11',ctrl:'Dias',freq:365,ultima:'2025-06-01',proxima:'2026-06-01',responsavel:'João Silva',status:'Concluída',checklist:['Inspecionar cabo de aço','Verificar freio','Testar fim-de-curso','Verificar estrutura metálica','Emitir laudo'],checkDone:[0,1,2,3,4]},
+    {id:'PREV-006',maquina:'Fresadora FM-01',setor:'Produção',tipo:'Lubrificação Geral',ctrl:'Dias',freq:30,ultima:'2025-06-01',proxima:'2025-07-01',responsavel:'Marco Técnico',status:'Concluída',checklist:['Lubrificar guias','Lubrificar fuso','Lubrificar cabeçote'],checkDone:[0,1,2]},
+    {id:'PREV-007',maquina:'Guincho GN-02',setor:'Expedição',tipo:'Cabo e Freio',ctrl:'Dias',freq:180,ultima:'2025-05-18',proxima:'2025-11-18',responsavel:'João Silva',status:'Concluída',checklist:['Inspecionar cabo de aço','Ajustar freio eletromagnético','Testar carga nominal'],checkDone:[0,1,2]},
+    {id:'PREV-008',maquina:'Tanque Galv TG-01',setor:'Galvanização',tipo:'Anodos e Eletrólito',ctrl:'Dias',freq:45,ultima:'2025-05-30',proxima:'2025-07-14',responsavel:'Carlos Maint.',status:'Agendada',checklist:['Trocar anodos','Analisar eletrólito','Corrigir composição','Medir corrente e tensão'],checkDone:[]},
+    {id:'PREV-009',maquina:'Injetora INJ-01',setor:'Produção',tipo:'Sistema Elétrico',ctrl:'Dias',freq:180,ultima:'2025-01-10',proxima:'2025-07-10',responsavel:'Pedro Elétrica',status:'Em execução',checklist:['Termografia do painel','Apertar bornes','Verificar fusíveis','Medir tensão trifásica'],checkDone:[0]},
+    {id:'PREV-010',maquina:'Retífica RT-01',setor:'Produção',tipo:'Balanceamento Rebolo',ctrl:'Horas',freq:200,ultima:'2025-05-15',proxima:'2025-08-15',responsavel:'Marco Técnico',status:'Agendada',checklist:['Balanceamento estático','Balanceamento dinâmico','Dressagem do rebolo','Verificar ponto zero'],checkDone:[]},
+  ],
+  maquinas:[
+    {id:'TC-01',nome:'Torno CNC',setor:'Produção',fab:'Romi',modelo:'Centur 30D',patrimonio:'PAT-001',status:'Operando',ultimaManut:'2025-05-26',proximaPrevent:'2025-06-08',mtbf:320,mttr:2.1,disponib:97,ano:2019},
+    {id:'FM-01',nome:'Fresadora Universal',setor:'Produção',fab:'Romi',modelo:'I-60',patrimonio:'PAT-002',status:'Operando',ultimaManut:'2025-05-26',proximaPrevent:'2025-07-01',mtbf:280,mttr:2.8,disponib:94,ano:2018},
+    {id:'HP-02',nome:'Prensa Hidráulica',setor:'Produção',fab:'Schuler',modelo:'PHD-200T',patrimonio:'PAT-003',status:'Parada',ultimaManut:'2025-06-02',proximaPrevent:'2025-06-15',mtbf:185,mttr:4.5,disponib:72,ano:2017},
+    {id:'CP-03',nome:'Compressor de Ar',setor:'Utilidades',fab:'Atlas Copco',modelo:'GA37+',patrimonio:'PAT-004',status:'Parada',ultimaManut:'2025-06-01',proximaPrevent:'2025-07-15',mtbf:410,mttr:3.2,disponib:68,ano:2020},
+    {id:'INJ-01',nome:'Injetora Plástica',setor:'Produção',fab:'Romi',modelo:'EN-260',patrimonio:'PAT-005',status:'Operando',ultimaManut:'2025-06-01',proximaPrevent:'2025-07-10',mtbf:290,mttr:3.8,disponib:91,ano:2021},
+    {id:'GN-02',nome:'Guincho Industrial',setor:'Expedição',fab:'Konecranes',modelo:'CXT-10T',patrimonio:'PAT-006',status:'Operando',ultimaManut:'2025-05-18',proximaPrevent:'2025-11-18',mtbf:520,mttr:1.2,disponib:99,ano:2016},
+    {id:'RT-01',nome:'Retífica Cilíndrica',setor:'Produção',fab:'Studer',modelo:'S33',patrimonio:'PAT-007',status:'Operando',ultimaManut:'2025-05-20',proximaPrevent:'2025-08-15',mtbf:240,mttr:3.5,disponib:95,ano:2015},
+    {id:'ES-02',nome:'Estufa Industrial',setor:'Acabamento',fab:'Inova',modelo:'EI-600',patrimonio:'PAT-008',status:'Manutenção',ultimaManut:'2025-05-28',proximaPrevent:'2025-07-22',mtbf:175,mttr:5.2,disponib:82,ano:2019},
+    {id:'CR-01',nome:'Ponte Rolante 10T',setor:'Expedição',fab:'Konecranes',modelo:'CXT-10',patrimonio:'PAT-009',status:'Operando',ultimaManut:'2025-06-01',proximaPrevent:'2026-06-01',mtbf:600,mttr:2.4,disponib:98,ano:2014},
+    {id:'TG-01',nome:'Tanque Galvanização',setor:'Galvanização',fab:'Próprio',modelo:'Custom-5000L',patrimonio:'PAT-010',status:'Operando',ultimaManut:'2025-05-30',proximaPrevent:'2025-07-14',mtbf:330,mttr:3.8,disponib:96,ano:2012},
+    {id:'TD-01',nome:'Tanque Decapagem',setor:'Galvanização',fab:'Próprio',modelo:'Custom-3000L',patrimonio:'PAT-011',status:'Operando',ultimaManut:'2025-05-08',proximaPrevent:'2025-06-19',mtbf:290,mttr:2.9,disponib:93,ano:2013},
+    {id:'SF-01',nome:'Serra Fita',setor:'Produção',fab:'Bomar',modelo:'Ergonomic 290',patrimonio:'PAT-012',status:'Operando',ultimaManut:'2025-05-22',proximaPrevent:'2025-08-22',mtbf:260,mttr:1.5,disponib:97,ano:2022},
+  ],
+  spareparts:[
+    {id:'SP-001',nome:'Rolamento SKF 6205',cat:'Rolamento',fab:'SKF',maq:'RT-01, FM-01',qtd:3,min:8,loc:'Prat. A1',custo:45.50,forn:'Rolmec',consumoMes:2,leadTime:5,movs:[]},
+    {id:'SP-002',nome:'Filtro Hidráulico Parker FH-220',cat:'Filtro',fab:'Parker',maq:'HP-02',qtd:1,min:5,loc:'Prat. B2',custo:180.00,forn:'Hidratech',consumoMes:1,leadTime:7,movs:[]},
+    {id:'SP-003',nome:'Vedação Silicone VS-08',cat:'Vedação',fab:'Rubberflor',maq:'TG-01, TD-01',qtd:0,min:10,loc:'Prat. C1',custo:12.80,forn:'Vedações Gerais',consumoMes:3,leadTime:3,movs:[]},
+    {id:'SP-004',nome:'Óleo Lubrificante ISO 46',cat:'Lubrificante',fab:'Mobil',maq:'TC-01, FM-01',qtd:20,min:5,loc:'Almoxarifado',custo:28.00,forn:'Ipiranga',consumoMes:4,leadTime:2,movs:[]},
+    {id:'SP-005',nome:'Correia V B-52',cat:'Hidráulico',fab:'Gates',maq:'CP-03',qtd:6,min:4,loc:'Prat. A3',custo:38.00,forn:'Comercial Tran.',consumoMes:1,leadTime:5,movs:[]},
+    {id:'SP-006',nome:'Fusível 20A 380V',cat:'Elétrico',fab:'Siemens',maq:'Geral',qtd:25,min:20,loc:'Painel Elét.',custo:8.50,forn:'Eletromar',consumoMes:3,leadTime:2,movs:[]},
+    {id:'SP-007',nome:'Mangueira Hidráulica 1/2"',cat:'Hidráulico',fab:'Parker',maq:'HP-02',qtd:4,min:3,loc:'Prat. B1',custo:95.00,forn:'Hidratech',consumoMes:1,leadTime:10,movs:[]},
+    {id:'SP-008',nome:'Inversor de Frequência 7,5kW',cat:'Elétrico',fab:'WEG',maq:'INJ-01',qtd:1,min:1,loc:'Almox. El.',custo:2800.00,forn:'WEG',consumoMes:0,leadTime:14,movs:[]},
+    {id:'SP-009',nome:'Graxa NLGI 2',cat:'Lubrificante',fab:'Shell',maq:'Geral',qtd:15,min:5,loc:'Almoxarifado',custo:22.00,forn:'Shell',consumoMes:2,leadTime:3,movs:[]},
+    {id:'SP-010',nome:'Chave Fim de Curso',cat:'Elétrico',fab:'Telemecanique',maq:'CR-01',qtd:3,min:2,loc:'Painel Elét.',custo:145.00,forn:'Eletromar',consumoMes:0,leadTime:7,movs:[]},
+    {id:'SP-011',nome:'Elemento Resistivo 6kW',cat:'Elétrico',fab:'Inova',maq:'ES-02',qtd:0,min:2,loc:'Almox. El.',custo:380.00,forn:'Inova Aquecimento',consumoMes:1,leadTime:10,movs:[]},
+    {id:'SP-012',nome:'Filtro de Ar Compressor',cat:'Filtro',fab:'Atlas Copco',maq:'CP-03',qtd:2,min:3,loc:'Prat. B3',custo:220.00,forn:'Atlas Copco Service',consumoMes:1,leadTime:7,movs:[]},
+    {id:'SP-013',nome:'Anel de Vedação NBR 50mm',cat:'Vedação',fab:'Rubberflor',maq:'HP-02',qtd:8,min:5,loc:'Prat. C2',custo:15.00,forn:'Vedações Gerais',consumoMes:2,leadTime:3,movs:[]},
+    {id:'SP-014',nome:'Rebolo Borazon 46',cat:'Outros',fab:'Norton',maq:'RT-01',qtd:4,min:2,loc:'Prat. D1',custo:650.00,forn:'Abrasivos Ind.',consumoMes:1,leadTime:14,movs:[]},
+    {id:'SP-015',nome:'Cabo Aço 10mm 6x36',cat:'Outros',fab:'Prysmian',maq:'GN-02',qtd:1,min:1,loc:'Pátio',custo:320.00,forn:'Cordoaria Nacional',consumoMes:0,leadTime:7,movs:[]},
+  ],
+  notificacoes:[
+    {id:1,texto:'Prensa HP-02 — preventiva VENCIDA há 3 dias',tipo:'critical',time:'15min',read:false},
+    {id:2,texto:'Estoque crítico: Filtro Hidráulico Parker FH-220 (qtd: 1)',tipo:'warning',time:'42min',read:false},
+    {id:3,texto:'S.M. #00018 atualizada para "Em andamento"',tipo:'info',time:'1h',read:false},
+    {id:4,texto:'Compressor CP-03 — temperatura acima do limite',tipo:'critical',time:'2h',read:false},
+    {id:5,texto:'Vedação Silicone VS-08 — ZERADO (qtd: 0)',tipo:'critical',time:'3h',read:false},
+  ]
+};
+
+function initData(){
+  Repo.set('solicitacoes', SEED.solicitacoes);
+  Repo.set('preventivas', SEED.preventivas);
+  Repo.set('maquinas', SEED.maquinas);
+  Repo.set('spareparts', SEED.spareparts);
+  Repo.set('notificacoes', SEED.notificacoes);
+}
+
+// ---- SERVICE LAYER ----
+const SMService = {
+  getAll(){ return Repo.get('solicitacoes'); },
+  save(arr){ Repo.set('solicitacoes',arr); },
+  add(sm){ const all=this.getAll(); all.unshift(sm); this.save(all); },
+  update(id,upd){ const all=this.getAll(); const i=all.findIndex(x=>x.id===id); if(i>=0){all[i]={...all[i],...upd};} this.save(all); },
+  delete(id){ this.save(this.getAll().filter(x=>x.id!==id)); },
+  getById(id){ return this.getAll().find(x=>x.id===id); },
+  getAbertasCount(){ return this.getAll().filter(x=>x.status!=='Finalizada').length; },
+};
+const PrevService = {
+  getAll(){ return Repo.get('preventivas'); },
+  save(arr){ Repo.set('preventivas',arr); },
+  add(p){ const all=this.getAll(); all.push(p); this.save(all); },
+  updateStatus(id,status){ const all=this.getAll(); const i=all.findIndex(x=>x.id===id); if(i>=0){ all[i].status=status; if(status==='Concluída'){ all[i].ultima=new Date().toISOString().split('T')[0]; const days=parseInt(all[i].freq)||30; const d=new Date(); d.setDate(d.getDate()+days); all[i].proxima=d.toISOString().split('T')[0]; } } this.save(all); },
+  updateCheck(id,checks){ const all=this.getAll(); const i=all.findIndex(x=>x.id===id); if(i>=0){all[i].checkDone=checks;} this.save(all); },
+};
+const MaqService = {
+  getAll(){ return Repo.get('maquinas'); },
+  save(arr){ Repo.set('maquinas',arr); },
+  add(m){ const all=this.getAll(); all.push(m); this.save(all); },
+  getById(id){ return this.getAll().find(x=>x.id===id); },
+};
+const PartsService = {
+  getAll(){ return Repo.get('spareparts'); },
+  save(arr){ Repo.set('spareparts',arr); },
+  add(p){ const all=this.getAll(); all.push(p); this.save(all); },
+  movimentar(id,tipo,qtd,motivo,smId){ const all=this.getAll(); const i=all.findIndex(x=>x.id===id); if(i<0)return false; const p=all[i]; if(tipo==='Saída'&&p.qtd<qtd)return false; p.qtd = tipo==='Entrada'? p.qtd+parseInt(qtd) : Math.max(0,p.qtd-parseInt(qtd)); if(!p.movs)p.movs=[]; p.movs.unshift({tipo,qtd:parseInt(qtd),motivo,smId,data:new Date().toISOString().split('T')[0],hora:new Date().toLocaleTimeString('pt-BR')}); this.save(all); return true; },
+  getCriticos(){ return this.getAll().filter(p=>p.qtd<p.min); },
+};
+const NotifService = {
+  getAll(){ return Repo.get('notificacoes'); },
+  save(arr){ Repo.set('notificacoes',arr); },
+  getUnread(){ return this.getAll().filter(n=>!n.read).length; },
+  markAllRead(){ const all=this.getAll(); all.forEach(n=>n.read=true); this.save(all); },
+};
+
+// ---- STATE ----
+let currentRole='admin', currentUser={name:'Adm. Sistema',av:'AD',role:'Administrador'};
+let currentTenant='galvani', smPage=1, smPerPage=10;
+let smFilterState={search:'',status:'',prioridade:'',tipo:''};
+let prevViewMode='kanban', dragCardId=null;
+let detailSMId=null, detailPrevId=null;
+let chartInstances={};
+let tvMode=false;
+
+// ---- CHART CONFIG ----
+const C={txt:'#7a8499',grid:'rgba(255,255,255,0.04)',accent:'#00d4ff',green:'#00e676',yellow:'#ffcc02',red:'#ff3d4a',orange:'#ff6d00',purple:'#c084fc'};
+const gridO={color:C.grid};
+const tickO={color:C.txt,font:{size:9,family:"'IBM Plex Mono'"}};
+function mkChart(id,cfg){ if(chartInstances[id]){chartInstances[id].destroy();} chartInstances[id]=new Chart(document.getElementById(id),cfg); return chartInstances[id]; }
+
+// ---- HELPERS ----
+function statusBadge(s){const m={'Aberta':'badge-accent','Em andamento':'badge-orange','Aguardando peça':'badge-yellow','Finalizada':'badge-green'};return`<span class="badge ${m[s]||'badge-gray'}">${s}</span>`;}
+function tipoBadge(t){const m={'Corretiva':'badge-red','Preventiva':'badge-accent','Preditiva':'badge-purple','Melhoria':'badge-green'};return`<span class="badge ${m[t]||'badge-gray'}">${t}</span>`;}
+function prioBadge(p){const c={'Crítica':'red','Alta':'orange','Média':'yellow','Baixa':'green'};const cl=c[p]?`style="color:var(--${c[p]})"`:'';return`<span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;"><span style="width:5px;height:5px;border-radius:50%;background:var(--${c[p]||'text-muted'});display:inline-block;"></span>${p}</span>`;}
+function prevStatusBadge(s){const m={'Agendada':'badge-accent','Vencida':'badge-yellow','Em execução':'badge-orange','Concluída':'badge-green'};return`<span class="badge ${m[s]||'badge-gray'}">${s}</span>`;}
+function calcSLA(sm){
+  if(!sm.abertura) return {ok:true,label:'—'};
+  const open=new Date(sm.abertura);
+  const end=sm.encerramento?new Date(sm.encerramento):new Date();
+  const hoursElapsed=(end-open)/3600000;
+  const slaH=sm.slaH||8;
+  const pct=Math.min((hoursElapsed/slaH)*100,100);
+  const ok=hoursElapsed<=slaH;
+  const label=sm.status==='Finalizada'?`${hoursElapsed.toFixed(1)}h / ${slaH}h`:`${hoursElapsed.toFixed(1)}h decorridas`;
+  return{ok,pct,label,hoursElapsed,slaH};
+}
+function calcRuptura(p){
+  if(!p.consumoMes||p.consumoMes===0) return '—';
+  const diasEstoque=Math.floor((p.qtd/p.consumoMes)*30);
+  if(diasEstoque<=p.leadTime) return `<span style="color:var(--red);font-size:10px;font-family:var(--mono);">${diasEstoque}d ⚠</span>`;
+  return `<span style="color:var(--text-muted);font-size:10px;font-family:var(--mono);">${diasEstoque}d</span>`;
+}
+
+// ---- LOADING ----
+window.onload=function(){
+  const msgs=['Carregando módulos...','Iniciando repositório...','Verificando dados...','Conectando serviços...','Sincronizando...','Sistema pronto!'];
+  const pcts=[10,25,50,70,88,100];
+  let i=0;
+  const t=setInterval(()=>{
+    document.getElementById('lf').style.width=pcts[i]+'%';
+    document.getElementById('ls').textContent=msgs[i];
+    i++;
+    if(i>=pcts.length){
+      clearInterval(t);
+      setTimeout(()=>{
+        document.getElementById('loading').style.opacity='0';
+        setTimeout(()=>{
+          document.getElementById('loading').style.display='none';
+          document.getElementById('landing').style.display='block';
+        },400);
+      },600);
+    }
+  },380);
+  setInterval(()=>{const el=document.getElementById('sys-time');if(el)el.textContent=new Date().toLocaleTimeString('pt-BR');},1000);
+};
+
+// ---- AUTH ----
+function selectRole(btn,role){document.querySelectorAll('.role-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');currentRole=role;}
+function showLanding(){document.getElementById('login-screen').style.display='none';document.getElementById('app').classList.remove('visible');document.getElementById('landing').style.display='block';}
+function showLogin(){document.getElementById('landing').style.display='none';document.getElementById('login-screen').style.display='flex';document.getElementById('app').classList.remove('visible');}
+function showForgot(){openModal('modal-forgot');}
+async function sendForgot(){
+  const email=document.getElementById('forgot-email').value.trim();
+  if(!email){ showToast('Informe o e-mail cadastrado','error'); return; }
+  const {error}=await window.authService.resetPassword(email);
+  if(error){ showToast('Não foi possível enviar o link. Tente novamente.','error'); return; }
+  closeModal('modal-forgot');
+  showToast('Se o e-mail estiver cadastrado, você receberá o link.','success');
+}
+const NIVEIS={admin:'admin',administrador:'admin',tecnico:'tecnico','técnico':'tecnico',supervisor:'tecnico',planejamento:'tecnico'};
+const ROTULOS={admin:'Administrador',tecnico:'Técnico',visualizacao:'Visualização'};
+let loginEmCurso=false;
+
+async function doLogin(){
+  if(loginEmCurso) return;
+  if(!window.authService){ showToast('Conexão com o servidor indisponível. Recarregue a página.','error'); return; }
+  const email=document.getElementById('login-email').value.trim();
+  const senha=document.getElementById('login-pass').value;
+  if(!email||!senha){ showToast('Informe e-mail e senha','error'); return; }
+  loginEmCurso=true;
+  try{
+    const {data,error}=await window.authService.signIn(email,senha);
+    if(error){ showToast(error.status===400?'E-mail ou senha inválidos':'Falha ao conectar ao servidor','error'); return; }
+    await entrar(data.user);
+    document.getElementById('login-pass').value='';
+  }catch(e){
+    console.error('[doLogin]',e);
+    showToast('Falha ao conectar ao servidor','error');
+  }finally{ loginEmCurso=false; }
+}
+
+async function entrar(authUser){
+  const u=await window.usuarioService.getByAuthId(authUser.id);
+  if(!u||!u.empresa_id){
+    await window.authService.signOut();
+    showToast('Usuário sem cadastro ativo no MANTIS','error');
+    return false;
+  }
+  const empresa=await window.empresaService.getById(u.empresa_id);
+  TENANT=String(u.empresa_id);
+  currentRole=NIVEIS[String(u.nivel||'').toLowerCase()]||'visualizacao';
+  // dados de demonstração só na primeira entrada de um administrador
+  if(await Repo.carregar()===0 && currentRole==='admin') initData();
+  const nome=u.nome||u.email;
+  currentUser={name:nome,av:nome.split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase(),role:ROTULOS[currentRole]};
+  document.getElementById('tenant-label').textContent=`v2 · ${empresa?empresa.nome:'MANTIS'}`;
+  document.getElementById('user-av').textContent=currentUser.av;
+  document.getElementById('user-name-label').textContent=currentUser.name;
+  document.getElementById('user-role-label').textContent=currentUser.role;
+  document.getElementById('landing').style.display='none';
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app').classList.add('visible');
+  initApp();
+  setTimeout(()=>showToast(`Bem-vindo, ${currentUser.name}!`,'success'),500);
+  setTimeout(()=>{ const c=PartsService.getCriticos().length; if(c) showToast(`${c} itens com estoque crítico`,'error'); },2000);
+  return true;
+}
+async function logout(){
+  await Repo.fila;
+  if(window.authService) await window.authService.signOut();
+  Repo.mem={};
+  document.getElementById('app').classList.remove('visible');document.getElementById('login-screen').style.display='flex';tvMode=false;document.body.classList.remove('tv-mode');
+}
+
+// ---- INIT APP ----
+function initApp(){
+  initViews();
+  // simulated realtime
+  setInterval(simulateRealtime,15000);
+}
+function initViews(){
+  renderNotifBadges();
+  renderNotifPanel();
+  renderTicker();
+  renderDashboard();
+  renderSM();
+  renderPreventivas();
+  renderMaquinas();
+  renderParts();
+  renderRelatorios();
+  // populate machine selects
+  const maqs=MaqService.getAll().map(m=>m.nome);
+  ['sm-maquina','prev-maq'].forEach(id=>{
+    const sel=document.getElementById(id);
+    if(sel){sel.innerHTML=maqs.map(m=>`<option>${m}</option>`).join('');}
+  });
+  // populate mov peca
+  const pSel=document.getElementById('mov-peca');
+  if(pSel) pSel.innerHTML=PartsService.getAll().map(p=>`<option value="${p.id}">${p.id} — ${p.nome}</option>`).join('');
+}
+
+function simulateRealtime(){
+  // Animate KPI slight change
+  const kpiVals=document.querySelectorAll('.kpi-value');
+  if(kpiVals.length>0){kpiVals.forEach(v=>{v.style.opacity='0.5';setTimeout(()=>v.style.opacity='1',400);});}
+}
+
+// ---- NAV ----
+const PAGES={dashboard:{t:'Dashboard',b:'MANTIS v2 / Dashboard'},solicitacoes:{t:'Solicitações de Manutenção',b:'MANTIS v2 / Solicitações'},preventivas:{t:'Manutenção Preventiva',b:'MANTIS v2 / Preventivas'},maquinas:{t:'Gestão de Máquinas',b:'MANTIS v2 / Máquinas'},'maquina-detail':{t:'Ficha da Máquina',b:'MANTIS v2 / Máquinas / Detalhe'},spareparts:{t:'Spare Parts & Estoque',b:'MANTIS v2 / Spare Parts'},relatorios:{t:'Relatórios',b:'MANTIS v2 / Relatórios'},config:{t:'Configurações',b:'MANTIS v2 / Configurações'}};
+function nav(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const pg=document.getElementById('page-'+id);
+  if(pg)pg.classList.add('active');
+  const ni=document.querySelector(`.nav-item[onclick="nav('${id}')"]`);
+  if(ni)ni.classList.add('active');
+  const info=PAGES[id]||{t:id,b:'MANTIS v2 / '+id};
+  document.getElementById('page-title').textContent=info.t;
+  document.getElementById('page-breadcrumb').textContent=info.b;
+  if(window.innerWidth<=768) document.getElementById('sidebar').classList.remove('mobile-open');
+}
+function toggleSidebar(){const sb=document.getElementById('sidebar');const ic=document.getElementById('toggle-icon');sb.classList.toggle('collapsed');ic.className=sb.classList.contains('collapsed')?'fa fa-chevron-right':'fa fa-chevron-left';}
+function toggleMobileSidebar(){document.getElementById('sidebar').classList.toggle('mobile-open');}
+function toggleTV(){tvMode=!tvMode;document.body.classList.toggle('tv-mode',tvMode);showToast(tvMode?'Modo TV ativado (ESC para sair)':'Modo TV desativado','info');}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tvMode)toggleTV();});
+function exportDashPDF(){showToast('PDF exportado! (simulação em demo)','success');}
+function exportExcel(type){showToast(type.toUpperCase()+' gerado com sucesso! (simulação)','success');}
+
+// ---- TOAST ----
+function showToast(msg,type='info'){
+  const icons={success:'fa-check-circle',warning:'fa-exclamation-triangle',error:'fa-times-circle',info:'fa-info-circle'};
+  const tc=document.getElementById('toast-container');
+  const t=document.createElement('div');
+  t.className=`toast ${type}`;
+  t.innerHTML=`<i class="fa ${icons[type]}"></i><span>${msg}</span>`;
+  tc.appendChild(t);
+  setTimeout(()=>{t.classList.add('toast-out');setTimeout(()=>t.remove(),300);},3800);
+}
+
+// ---- MODAL ----
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');}));
+function switchTab(tab,contentId){
+  const tabs=tab.parentElement.querySelectorAll('.modal-tab');
+  tabs.forEach(t=>t.classList.remove('active'));
+  tab.classList.add('active');
+  const modal=tab.closest('.modal');
+  modal.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+  const tc=document.getElementById(contentId);
+  if(tc)tc.classList.add('active');
+}
+
+// ---- NOTIF ----
+function toggleNotif(){document.getElementById('notif-panel').classList.toggle('open');}
+function renderNotifBadges(){
+  const u=NotifService.getUnread();
+  document.getElementById('nb-sm').textContent=SMService.getAbertasCount();
+  document.getElementById('nb-parts').textContent=PartsService.getCriticos().length;
+  const ind=document.getElementById('notif-indicator');
+  if(ind)ind.style.display=u>0?'block':'none';
+}
+function renderNotifPanel(){
+  const notifs=NotifService.getAll();
+  const colors={critical:'var(--red)',warning:'var(--yellow)',info:'var(--accent)'};
+  document.getElementById('notif-list').innerHTML=notifs.map(n=>`
+    <div class="notif-item">
+      <div class="notif-dot ${n.read?'read':''}" style="${!n.read?'background:'+colors[n.tipo]:''};"></div>
+      <div><div class="notif-text">${n.texto}</div><div class="notif-time">há ${n.time}</div></div>
+    </div>`).join('');
+}
+function markAllRead(){NotifService.markAllRead();renderNotifBadges();renderNotifPanel();document.getElementById('notif-panel').classList.remove('open');showToast('Notificações marcadas como lidas','info');}
+
+// ---- TICKER ----
+function renderTicker(){
+  const maqs=MaqService.getAll();
+  const paradas=maqs.filter(m=>m.status==='Parada');
+  const criticos=PartsService.getCriticos();
+  let items=[
+    `<span class="ticker-item"><i class="fa fa-circle" style="color:var(--green);"></i> MANTIS CMMS v2 — Sistema Online</span>`,
+    ...paradas.map(m=>`<span class="ticker-item"><i class="fa fa-stop-circle" style="color:var(--red);"></i> PARADA: ${m.nome} (${m.setor}) — ${m.disponib}% disp.</span>`),
+    ...criticos.map(p=>`<span class="ticker-item"><i class="fa fa-exclamation-triangle" style="color:var(--yellow);"></i> ESTOQUE CRÍTICO: ${p.nome} — Qtd: ${p.qtd}/${p.min}</span>`),
+    `<span class="ticker-item"><i class="fa fa-calendar-check" style="color:var(--accent);"></i> ${SMService.getAbertasCount()} S.M. abertas no momento</span>`,
+  ];
+  const doubled=[...items,...items];
+  document.getElementById('ticker-inner').innerHTML=doubled.join('');
+}
+
+// ---- DASHBOARD ----
+function renderDashboard(){
+  const sms=SMService.getAll();
+  const maqs=MaqService.getAll();
+  const parts=PartsService.getAll();
+  const prevs=PrevService.getAll();
+  const paradas=maqs.filter(m=>m.status==='Parada').length;
+  const abertas=sms.filter(s=>s.status!=='Finalizada').length;
+  const concluidas=sms.filter(s=>s.status==='Finalizada').length;
+  const mttr=(sms.filter(s=>s.status==='Finalizada'&&s.tempo>0).reduce((a,s)=>a+s.tempo,0)/Math.max(1,concluidas)).toFixed(1);
+  const mtbf=Math.round(maqs.reduce((a,m)=>a+m.mtbf,0)/Math.max(1,maqs.length));
+  const disp=(maqs.reduce((a,m)=>a+m.disponib,0)/Math.max(1,maqs.length)).toFixed(1);
+
+  document.getElementById('kpi-grid').innerHTML=`
+    <div class="kpi-card red"><div class="kpi-label">Máquinas Paradas</div><div class="kpi-value">${paradas}</div><div class="kpi-sub">de ${maqs.length} ativas</div><div class="kpi-trend down">▲ +1</div></div>
+    <div class="kpi-card yellow"><div class="kpi-label">S.M. Abertas</div><div class="kpi-value">${abertas}</div><div class="kpi-sub">${sms.filter(s=>s.status==='Em andamento').length} em andamento</div></div>
+    <div class="kpi-card green"><div class="kpi-label">S.M. Concluídas</div><div class="kpi-value">${concluidas}</div><div class="kpi-sub">total acumulado</div><div class="kpi-trend up">▲ 8%</div></div>
+    <div class="kpi-card accent"><div class="kpi-label">MTTR</div><div class="kpi-value">${mttr}h</div><div class="kpi-sub">Tempo médio reparo</div><div class="kpi-trend up">▼ -0.6h</div></div>
+    <div class="kpi-card accent"><div class="kpi-label">MTBF</div><div class="kpi-value">${mtbf}h</div><div class="kpi-sub">Entre falhas</div><div class="kpi-trend up">▲ +12h</div></div>
+    <div class="kpi-card ${parseFloat(disp)>=95?'green':parseFloat(disp)>=85?'yellow':'red'}"><div class="kpi-label">Disponibilidade</div><div class="kpi-value">${disp}%</div><div class="kpi-sub">Meta: 95%</div></div>`;
+
+  // Alertas
+  const alertas=maqs.filter(m=>m.status==='Parada');
+  document.getElementById('dash-alertas').innerHTML=alertas.map(m=>`
+    <div class="alert-card critical" onclick="openMaqDetail('${m.id}')"><i class="fa fa-stop-circle"></i><div><div class="alert-title">${m.nome} — PARADA</div><div class="alert-sub">Disp: ${m.disponib}% · ${m.setor}</div></div></div>`).join('')||'<div class="empty-state"><i class="fa fa-check-circle" style="color:var(--green);"></i><p>Nenhuma parada crítica</p></div>';
+
+  // Prev vencidas
+  const vencidas=prevs.filter(p=>p.status==='Vencida');
+  document.getElementById('dash-prev-vencidas').innerHTML=vencidas.map(p=>`
+    <div class="alert-card warning" onclick="openPrevDetail('${p.id}')"><i class="fa fa-clock"></i><div><div class="alert-title">${p.tipo} — ${p.maquina}</div><div class="alert-sub">Venceu: ${p.proxima} · ${p.responsavel}</div></div></div>`).join('')||'<div class="empty-state"><i class="fa fa-check-circle" style="color:var(--green);"></i><p>Sem preventivas vencidas</p></div>';
+
+  // Estoque crítico
+  const criticos=PartsService.getCriticos();
+  document.getElementById('dash-estoque').innerHTML=criticos.map(p=>`
+    <div class="alert-card ${p.qtd===0?'critical':'warning'}" onclick="nav('spareparts')"><i class="fa fa-cubes"></i><div><div class="alert-title">${p.nome}</div><div class="alert-sub">Qtd: ${p.qtd} / Mín: ${p.min}</div></div></div>`).join('')||'<div class="empty-state"><i class="fa fa-check-circle" style="color:var(--green);"></i><p>Estoque normalizado</p></div>';
+
+  // Disponibilidade bar
+  document.getElementById('dash-disponib').innerHTML=maqs.map(m=>{
+    const cl=m.disponib>=90?'var(--green)':m.disponib>=75?'var(--yellow)':'var(--red)';
+    return`<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+      <span style="font-size:10px;width:130px;color:var(--text-secondary);overflow:hidden;white-space:nowrap;">${m.nome}</span>
+      <div class="progress" style="flex:1;"><div class="progress-fill" style="width:${m.disponib}%;background:${cl};"></div></div>
+      <span style="font-size:10px;font-family:var(--mono);width:34px;text-align:right;color:${cl};">${m.disponib}%</span></div>`;
+  }).join('');
+
+  // Charts
+  mkChart('chartHoras',{type:'bar',data:{labels:['Jan','Fev','Mar','Abr','Mai','Jun'],datasets:[{label:'Produção',data:[18,24,15,32,20,28],backgroundColor:'rgba(0,212,255,.65)',borderRadius:3},{label:'Galv.',data:[8,6,12,5,9,4],backgroundColor:'rgba(0,230,118,.65)',borderRadius:3},{label:'Acabamento',data:[5,10,8,14,6,11],backgroundColor:'rgba(255,204,2,.65)',borderRadius:3},{label:'Utilidades',data:[12,8,20,10,15,22],backgroundColor:'rgba(255,109,0,.65)',borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:gridO,ticks:tickO},y:{grid:gridO,ticks:tickO}}}});
+  document.getElementById('horas-legend').innerHTML=['Produção #00d4ff','Galv. #00e676','Acabamento #ffcc02','Utilidades #ff6d00'].map(s=>{const[l,c]=s.split(' ');return`<div class="chart-legend-item"><div class="chart-legend-dot" style="background:${c};"></div>${l}</div>`;}).join('');
+  const tiposData=[{l:'Corretiva',v:45,c:C.red},{l:'Preventiva',v:35,c:C.accent},{l:'Preditiva',v:12,c:C.purple},{l:'Melhoria',v:8,c:C.green}];
+  mkChart('chartTipos',{type:'doughnut',data:{labels:tiposData.map(x=>x.l),datasets:[{data:tiposData.map(x=>x.v),backgroundColor:tiposData.map(x=>x.c),borderWidth:0,hoverOffset:5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},cutout:'62%'}});
+  document.getElementById('tipos-legend').innerHTML=tiposData.map(x=>`<div class="chart-legend-item"><div class="chart-legend-dot" style="background:${x.c};"></div>${x.l} ${x.v}%</div>`).join('');
+  mkChart('chartSM',{type:'bar',data:{labels:['Jan','Fev','Mar','Abr','Mai','Jun'],datasets:[{label:'Abertas',data:[22,18,25,19,28,abertas],backgroundColor:'rgba(255,61,74,.5)',borderRadius:3},{label:'Concluídas',data:[20,17,23,18,25,concluidas],backgroundColor:'rgba(0,230,118,.65)',borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:gridO,ticks:tickO},y:{grid:gridO,ticks:tickO}}}});
+}
+
+function updateHorasChart(mode){
+  if(mode==='tipo') mkChart('chartHoras',{type:'bar',data:{labels:['Jan','Fev','Mar','Abr','Mai','Jun'],datasets:[{label:'Corretiva',data:[18,14,20,16,22,18],backgroundColor:'rgba(255,61,74,.65)',borderRadius:3},{label:'Preventiva',data:[8,10,8,12,8,9],backgroundColor:'rgba(0,212,255,.65)',borderRadius:3},{label:'Melhoria',data:[4,6,5,3,5,4],backgroundColor:'rgba(0,230,118,.65)',borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:gridO,ticks:tickO},y:{grid:gridO,ticks:tickO}}}});
+  else renderDashboard();
+}
+
+// ---- SOLICITAÇÕES ----
+function renderSM(){
+  const all=SMService.getAll();
+  let filtered=all.filter(s=>{
+    const q=smFilterState.search.toLowerCase();
+    return(!q||s.id.toLowerCase().includes(q)||s.maquina.toLowerCase().includes(q)||s.setor.toLowerCase().includes(q)||s.solicitante.toLowerCase().includes(q))
+      &&(!smFilterState.status||s.status===smFilterState.status)
+      &&(!smFilterState.prioridade||s.prioridade===smFilterState.prioridade)
+      &&(!smFilterState.tipo||s.tipo===smFilterState.tipo);
+  });
+  document.getElementById('sm-count-badge').textContent=filtered.length+' registros';
+  // paginação
+  const pages=Math.ceil(filtered.length/smPerPage);
+  const start=(smPage-1)*smPerPage;
+  const paged=filtered.slice(start,start+smPerPage);
+  document.getElementById('sm-tbody').innerHTML=paged.map(s=>{
+    const sla=calcSLA(s);
+    const slaColor=sla.ok?C.green:C.red;
+    return`<tr>
+      <td class="text-mono" style="color:var(--accent);cursor:pointer;" onclick="viewSM('${s.id}')">${s.id}</td>
+      <td>${s.data}</td><td>${s.solicitante}</td><td>${s.setor}</td><td>${s.maquina}</td>
+      <td>${tipoBadge(s.tipo)}</td><td>${prioBadge(s.prioridade)}</td><td>${statusBadge(s.status)}</td>
+      <td>${s.responsavel}</td>
+      <td><div style="font-size:9px;color:${slaColor};font-family:var(--mono);">${sla.label}</div><div class="sla-bar ${sla.ok?'sla-ok':'sla-crit'}" style="width:${sla.pct||0}%;"></div></td>
+      <td><div style="display:flex;gap:3px;">
+        <button class="btn btn-secondary btn-sm btn-icon" onclick="viewSM('${s.id}')" title="Ver"><i class="fa fa-eye"></i></button>
+        ${currentRole==='admin'?`<button class="btn btn-danger btn-sm btn-icon" onclick="deleteSM('${s.id}')" title="Excluir"><i class="fa fa-trash"></i></button>`:''}
+      </div></td></tr>`;
+  }).join('');
+  // paginação
+  let pHtml='';
+  for(let i=1;i<=pages;i++) pHtml+=`<button class="page-btn${i===smPage?' active':''}" onclick="goPage(${i})">${i}</button>`;
+  document.getElementById('sm-pagination').innerHTML=pHtml;
+}
+function filterSM(){smFilterState={search:document.getElementById('sm-search').value,status:document.getElementById('sm-f-status').value,prioridade:document.getElementById('sm-f-prio').value,tipo:document.getElementById('sm-f-tipo').value};smPage=1;renderSM();}
+function goPage(p){smPage=p;renderSM();}
+function openModalSM(maqNome){
+  const num='SM-'+String(proximo(SMService.getAll())).padStart(5,'0');
+  document.getElementById('sm-num').value=num;
+  document.getElementById('sm-data').value=new Date().toISOString().split('T')[0];
+  if(maqNome){const sel=document.getElementById('sm-maquina');for(let o of sel.options)if(o.text===maqNome){o.selected=true;break;}}
+  openModal('modal-sm');
+}
+function saveSM(){
+  const novo={id:document.getElementById('sm-num').value,tenantId:TENANT,data:document.getElementById('sm-data').value,solicitante:document.getElementById('sm-solicitante').value||currentUser.name,setor:document.getElementById('sm-setor').value,maquina:document.getElementById('sm-maquina').value,tipo:document.getElementById('sm-tipo').value,prioridade:document.getElementById('sm-prioridade').value,status:document.getElementById('sm-status').value,responsavel:document.getElementById('sm-responsavel').value,tempo:parseFloat(document.getElementById('sm-tempo').value)||0,desc:document.getElementById('sm-desc').value||'',obs:document.getElementById('sm-obs').value||'',slaH:{'Crítica':2,'Alta':4,'Média':8,'Baixa':72}[document.getElementById('sm-prioridade').value]||8,abertura:new Date().toISOString(),comments:[]};
+  SMService.add(novo);
+  closeModal('modal-sm');
+  renderSM(); renderDashboard(); renderNotifBadges(); renderTicker();
+  showToast('S.M. '+novo.id+' criada!','success');
+}
+function deleteSM(id){if(confirm('Excluir S.M. '+id+'?')){SMService.delete(id);renderSM();renderDashboard();showToast('S.M. excluída','warning');}}
+function viewSM(id){
+  detailSMId=id;
+  const s=SMService.getById(id);
+  if(!s) return;
+  document.getElementById('sm-detail-title').textContent=s.id+' — '+s.maquina;
+  const sla=calcSLA(s);
+  // info
+  document.getElementById('t-info').innerHTML=`
+    <div class="form-grid" style="margin-bottom:12px;">
+      <div><div class="section-title">Tipo</div>${tipoBadge(s.tipo)}</div>
+      <div><div class="section-title">Prioridade</div>${prioBadge(s.prioridade)}</div>
+      <div><div class="section-title">Status</div>${statusBadge(s.status)}</div>
+      <div><div class="section-title">Setor</div><div style="font-size:12px;">${s.setor}</div></div>
+      <div><div class="section-title">Máquina</div><div style="font-size:12px;">${s.maquina}</div></div>
+      <div><div class="section-title">Responsável</div><div style="font-size:12px;">${s.responsavel}</div></div>
+      <div><div class="section-title">Solicitante</div><div style="font-size:12px;">${s.solicitante}</div></div>
+      <div><div class="section-title">Tempo Parada</div><div style="font-size:12px;font-family:var(--mono);color:var(--yellow);">${s.tempo>0?s.tempo+'h':'—'}</div></div>
+    </div>
+    <div class="divider"></div>
+    <div class="section-title">Descrição</div><div style="font-size:12px;color:var(--text-secondary);line-height:1.6;margin-bottom:10px;">${s.desc||'—'}</div>
+    ${s.obs?`<div class="section-title">Observações</div><div style="font-size:12px;color:var(--text-secondary);">${s.obs}</div>`:''}
+    <div class="divider"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+      <select id="update-status" style="width:auto;padding:5px 8px;font-size:11px;">
+        <option ${s.status==='Aberta'?'selected':''}>Aberta</option>
+        <option ${s.status==='Em andamento'?'selected':''}>Em andamento</option>
+        <option ${s.status==='Aguardando peça'?'selected':''}>Aguardando peça</option>
+        <option ${s.status==='Finalizada'?'selected':''}>Finalizada</option>
+      </select>
+      <button class="btn btn-primary btn-sm" onclick="updateSMStatus()"><i class="fa fa-save"></i> Atualizar Status</button>
+    </div>`;
+  // timeline
+  const events=[{icon:'fa-plus',cls:'done',time:s.abertura?new Date(s.abertura).toLocaleString('pt-BR'):(s.data+' 08:00'),msg:'Solicitação criada por '+s.solicitante}];
+  if(s.status!=='Aberta') events.push({icon:'fa-user',cls:'done',time:s.data+' 09:15',msg:'Atribuída a '+s.responsavel});
+  if(s.status==='Em andamento') events.push({icon:'fa-tools',cls:'active',time:'Agora',msg:'Em execução'});
+  if(s.status==='Aguardando peça') events.push({icon:'fa-clock',cls:'active',time:'Agora',msg:'Aguardando chegada de peça'});
+  if(s.status==='Finalizada') events.push({icon:'fa-check',cls:'done',time:s.encerramento?new Date(s.encerramento).toLocaleString('pt-BR'):(s.data+' 14:30'),msg:'Finalizada com sucesso'});
+  document.getElementById('t-timeline').innerHTML=`<div class="timeline">${events.map(e=>`<div class="timeline-item"><div class="timeline-dot ${e.cls}"><i class="fa ${e.icon}" style="font-size:8px;"></i></div><div class="timeline-content"><div class="time">${e.time}</div><div class="msg">${e.msg}</div></div></div>`).join('')}</div>`;
+  // comments
+  renderComments(s);
+  // sla
+  document.getElementById('t-sla').innerHTML=`
+    <div style="margin-bottom:16px;">
+      <div class="section-title">SLA Definido</div>
+      <div style="font-size:20px;font-weight:600;font-family:var(--mono);color:var(--accent);">${s.slaH}h</div>
+      <div style="font-size:11px;color:var(--text-muted);">para prioridade ${s.prioridade}</div>
+    </div>
+    <div style="margin-bottom:12px;">
+      <div class="section-title">Tempo Decorrido</div>
+      <div style="font-size:20px;font-weight:600;font-family:var(--mono);color:${sla.ok?'var(--green)':'var(--red)'};">${sla.label}</div>
+    </div>
+    <div>
+      <div class="section-title">Status SLA</div>
+      <div>${sla.ok?'<span class="badge badge-green"><i class="fa fa-check"></i> Dentro do SLA</span>':'<span class="badge badge-red"><i class="fa fa-times"></i> SLA Excedido</span>'}</div>
+    </div>
+    <div style="margin-top:14px;height:8px;background:var(--border);border-radius:4px;overflow:hidden;">
+      <div style="height:100%;width:${sla.pct||0}%;background:${sla.ok?'var(--green)':'var(--red)'};border-radius:4px;transition:width .4s;"></div>
+    </div>`;
+  const finBtn=document.getElementById('btn-finalizar-sm');
+  if(finBtn)finBtn.style.display=s.status==='Finalizada'?'none':'';
+  openModal('modal-sm-detail');
+}
+function renderComments(s){
+  const comments=s.comments||[];
+  document.getElementById('sm-detail-comments').innerHTML=comments.length?comments.map(c=>`
+    <div class="comment"><div class="comment-avatar">${c.av||c.autor.split(' ').map(x=>x[0]).join('').slice(0,2)}</div>
+    <div class="comment-body"><div class="comment-header"><span class="comment-author">${c.autor}</span><span class="comment-time">${c.time?new Date(c.time).toLocaleString('pt-BR'):''}</span></div>
+    <div class="comment-text">${c.texto}</div></div></div>`).join(''):
+    '<div class="empty-state"><i class="fa fa-comment"></i><p>Nenhum comentário ainda</p></div>';
+}
+function addComment(){
+  const txt=document.getElementById('new-comment').value.trim();
+  if(!txt)return;
+  const s=SMService.getById(detailSMId);
+  if(!s)return;
+  const c={autor:currentUser.name,av:currentUser.av,texto:txt,time:new Date().toISOString()};
+  s.comments.push(c);
+  SMService.update(detailSMId,{comments:s.comments});
+  document.getElementById('new-comment').value='';
+  renderComments(s);
+  showToast('Comentário adicionado','success');
+}
+function updateSMStatus(){
+  const newStatus=document.getElementById('update-status').value;
+  const upd={status:newStatus};
+  if(newStatus==='Finalizada')upd.encerramento=new Date().toISOString();
+  SMService.update(detailSMId,upd);
+  renderSM();renderDashboard();renderNotifBadges();
+  showToast('Status atualizado para "'+newStatus+'"','success');
+  closeModal('modal-sm-detail');
+}
+function finalizarSM(){
+  SMService.update(detailSMId,{status:'Finalizada',encerramento:new Date().toISOString()});
+  renderSM();renderDashboard();renderNotifBadges();renderTicker();
+  showToast('S.M. finalizada!','success');
+  closeModal('modal-sm-detail');
+}
+function printSM(){showToast('Enviando para impressão... (simulação)','info');}
+
+// ---- PREVENTIVAS ----
+function renderPreventivas(){
+  const setor=document.getElementById('prev-f-setor').value;
+  const all=PrevService.getAll().filter(p=>!setor||p.setor===setor);
+  if(prevViewMode==='kanban'){
+    ['Agendada','Vencida','Em execução','Concluída'].forEach(col=>{
+      const items=all.filter(p=>p.status===col);
+      const el=document.getElementById('kb-'+col);
+      const cnt=document.getElementById('kc-'+col);
+      if(el) el.innerHTML=items.map(p=>`
+        <div class="kanban-card" draggable="true" ondragstart="dragStart(event,'${p.id}')" onclick="openPrevDetail('${p.id}')">
+          <div class="kanban-card-title">${p.id} — ${p.tipo}</div>
+          <div style="font-size:11px;color:var(--text-secondary);margin-bottom:5px;">${p.maquina}</div>
+          <div class="kanban-card-meta">
+            <span><i class="fa fa-calendar" style="font-size:9px;"></i> ${p.proxima}</span>
+            <span><i class="fa fa-user" style="font-size:9px;"></i> ${p.responsavel}</span>
+          </div>
+          ${p.checklist?`<div style="margin-top:6px;"><div style="height:3px;background:var(--border);border-radius:2px;overflow:hidden;"><div style="height:100%;width:${p.checkDone.length>0?Math.round((p.checkDone.length/p.checklist.length)*100):0}%;background:var(--green);border-radius:2px;"></div></div><div style="font-size:9px;color:var(--text-muted);margin-top:2px;">${p.checkDone.length}/${p.checklist.length} itens</div></div>`:''}
+        </div>`).join('')||'<div class="empty-state" style="padding:20px;"><p>Nenhuma</p></div>';
+      if(cnt)cnt.textContent=items.length;
+    });
+  } else {
+    document.getElementById('prev-tbody').innerHTML=all.map(p=>`
+      <tr><td class="text-mono" style="color:var(--accent);">${p.id}</td><td>${p.maquina}</td><td>${p.setor}</td><td>${p.tipo}</td>
+      <td>${p.freq} ${p.ctrl}</td><td>${p.ultima}</td><td>${p.proxima}</td><td>${p.responsavel}</td>
+      <td>${prevStatusBadge(p.status)}</td>
+      <td><button class="btn btn-secondary btn-sm btn-icon" onclick="openPrevDetail('${p.id}')"><i class="fa fa-eye"></i></button></td></tr>`).join('');
+  }
+}
+function setPrevView(v){
+  prevViewMode=v;
+  document.getElementById('prev-kanban-view').style.display=v==='kanban'?'block':'none';
+  document.getElementById('prev-lista-view').style.display=v==='lista'?'block':'none';
+  ['kanban','lista'].forEach(x=>{
+    const b=document.getElementById('btn-v'+x);
+    if(b){b.style.borderColor=x===v?'var(--accent)':'';b.style.color=x===v?'var(--accent)':'';}
+  });
+  renderPreventivas();
+}
+function dragStart(e,id){dragCardId=id;e.target.classList.add('dragging');}
+function dragOver(e){e.preventDefault();e.currentTarget.classList.add('drag-over');}
+function dropCard(e,newStatus){
+  e.preventDefault();
+  e.currentTarget.classList.remove('drag-over');
+  document.querySelectorAll('.kanban-card').forEach(c=>c.classList.remove('dragging'));
+  if(dragCardId){PrevService.updateStatus(dragCardId,newStatus);renderPreventivas();renderDashboard();showToast('Status atualizado para "'+newStatus+'"','success');dragCardId=null;}
+}
+function openPrevDetail(id){
+  detailPrevId=id;
+  const p=PrevService.getAll().find(x=>x.id===id);
+  if(!p)return;
+  document.getElementById('prev-detail-title').textContent=p.id+' — '+p.maquina;
+  const checks=p.checklist||[];
+  const done=p.checkDone||[];
+  document.getElementById('prev-detail-body').innerHTML=`
+    <div class="form-grid" style="margin-bottom:14px;">
+      <div><div class="section-title">Máquina</div><div style="font-size:12px;">${p.maquina}</div></div>
+      <div><div class="section-title">Setor</div><div style="font-size:12px;">${p.setor}</div></div>
+      <div><div class="section-title">Frequência</div><div style="font-size:12px;font-family:var(--mono);">${p.freq} ${p.ctrl}</div></div>
+      <div><div class="section-title">Responsável</div><div style="font-size:12px;">${p.responsavel}</div></div>
+      <div><div class="section-title">Última Exec.</div><div style="font-size:12px;font-family:var(--mono);">${p.ultima}</div></div>
+      <div><div class="section-title">Próxima</div><div style="font-size:12px;font-family:var(--mono);">${p.proxima}</div></div>
+    </div>
+    <div class="divider"></div>
+    <div class="section-title">Status: ${prevStatusBadge(p.status)}</div>
+    ${checks.length?`
+    <div style="margin-top:10px;">
+      <div class="section-title">Checklist de Execução (${done.length}/${checks.length})</div>
+      <div class="checklist" id="prev-checklist-list">
+        ${checks.map((c,i)=>`<div class="check-item${done.includes(i)?' done':''}" onclick="toggleCheck(${i})"><div class="check-box">${done.includes(i)?'<i class="fa fa-check"></i>':''}</div><div class="check-text">${c}</div></div>`).join('')}
+      </div>
+      <div style="margin-top:8px;height:4px;background:var(--border);border-radius:2px;overflow:hidden;">
+        <div style="height:100%;width:${checks.length>0?Math.round((done.length/checks.length)*100):0}%;background:var(--green);border-radius:2px;transition:width .3s;"></div>
+      </div>
+    </div>`:'<div class="empty-state"><i class="fa fa-tasks"></i><p>Sem checklist cadastrado</p></div>'}`;
+  openModal('modal-prev-detail');
+}
+function toggleCheck(idx){
+  const p=PrevService.getAll().find(x=>x.id===detailPrevId);
+  if(!p)return;
+  let done=[...(p.checkDone||[])];
+  if(done.includes(idx))done=done.filter(i=>i!==idx); else done.push(idx);
+  PrevService.updateCheck(detailPrevId,done);
+  openPrevDetail(detailPrevId);
+}
+function concludePrev(){PrevService.updateStatus(detailPrevId,'Concluída');renderPreventivas();renderDashboard();closeModal('modal-prev-detail');showToast('Preventiva concluída! Próxima data calculada.','success');}
+function openModalPrev(){
+  document.getElementById('prev-cod').value='PREV-'+String(proximo(PrevService.getAll())).padStart(3,'0');
+  document.getElementById('prev-ultima').value=new Date().toISOString().split('T')[0];
+  const maqs=MaqService.getAll();
+  document.getElementById('prev-maq').innerHTML=maqs.map(m=>`<option>${m.nome}</option>`).join('');
+  openModal('modal-prev');
+}
+function savePrev(){
+  const checklist=document.getElementById('prev-checklist').value.split('\n').filter(x=>x.trim());
+  const freq=parseInt(document.getElementById('prev-freq').value)||30;
+  const ultima=document.getElementById('prev-ultima').value;
+  const d=new Date(ultima);d.setDate(d.getDate()+freq);
+  const proxima=d.toISOString().split('T')[0];
+  PrevService.add({id:document.getElementById('prev-cod').value,maquina:document.getElementById('prev-maq').value,setor:document.getElementById('prev-setor').value,tipo:document.getElementById('prev-tipo').value||'Geral',ctrl:document.getElementById('prev-ctrl').value,freq,ultima,proxima,responsavel:document.getElementById('prev-resp').value,status:document.getElementById('prev-stat').value,checklist,checkDone:[]});
+  closeModal('modal-prev');renderPreventivas();showToast('Preventiva criada! Próxima: '+proxima,'success');
+}
+
+// ---- MÁQUINAS ----
+function renderMaquinas(){
+  document.getElementById('machine-grid').innerHTML=MaqService.getAll().map(m=>{
+    const bc={'Operando':'badge-green','Parada':'badge-red','Manutenção':'badge-yellow'}[m.status]||'badge-gray';
+    const cl=m.disponib>=90?'var(--green)':m.disponib>=75?'var(--yellow)':'var(--red)';
+    return`<div class="machine-card" onclick="openMaqDetail('${m.id}')">
+      <div class="machine-card-top"><div class="machine-icon"><i class="fa fa-industry"></i></div>
+      <div><div class="machine-name">${m.nome}</div><div class="machine-code">${m.id} · ${m.setor}</div></div>
+      <span class="badge ${bc}" style="margin-left:auto;">${m.status}</span></div>
+      <div class="machine-stats">
+        <div class="machine-stat"><div class="machine-stat-label">MTBF</div><div class="machine-stat-val text-accent">${m.mtbf}h</div></div>
+        <div class="machine-stat"><div class="machine-stat-label">MTTR</div><div class="machine-stat-val" style="color:var(--yellow);">${m.mttr}h</div></div>
+        <div class="machine-stat"><div class="machine-stat-label">Disponib.</div><div class="machine-stat-val" style="color:${cl};">${m.disponib}%</div></div>
+        <div class="machine-stat"><div class="machine-stat-label">Próx. Prev.</div><div class="machine-stat-val" style="font-size:10px;">${m.proximaPrevent}</div></div>
+      </div>
+      <div style="margin-top:8px;">
+        <div class="progress"><div class="progress-fill" style="width:${m.disponib}%;background:${cl};"></div></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function filterMaquinas(q){renderMaquinas();}
+function openMaqDetail(id){
+  const m=MaqService.getById(id);
+  if(!m){nav('maquinas');return;}
+  const sms=SMService.getAll().filter(s=>s.maquina===m.nome||s.maquina.includes(m.id));
+  const prevs=PrevService.getAll().filter(p=>p.maquina===m.nome||p.maquina.includes(m.id));
+  const cl=m.disponib>=90?'var(--green)':m.disponib>=75?'var(--yellow)':'var(--red)';
+  const bc={'Operando':'badge-green','Parada':'badge-red','Manutenção':'badge-yellow'}[m.status]||'badge-gray';
+  document.getElementById('maq-detail-content').innerHTML=`
+    <div class="maq-hero">
+      <div class="maq-hero-icon"><i class="fa fa-industry"></i></div>
+      <div class="maq-hero-info">
+        <div class="maq-hero-name">${m.nome}</div>
+        <div class="maq-hero-meta">${m.id} · ${m.fab} ${m.modelo} · ${m.patrimonio} · Ano ${m.ano||'—'}</div>
+        <div style="margin-top:6px;font-size:11px;color:var(--text-muted);">Setor: ${m.setor}</div>
+      </div>
+      <div class="maq-hero-status"><span class="badge ${bc}" style="font-size:12px;padding:4px 10px;">${m.status}</span></div>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi-card accent"><div class="kpi-label">MTBF</div><div class="kpi-value">${m.mtbf}h</div><div class="kpi-sub">Entre falhas</div></div>
+      <div class="kpi-card yellow"><div class="kpi-label">MTTR</div><div class="kpi-value">${m.mttr}h</div><div class="kpi-sub">Tempo de reparo</div></div>
+      <div class="kpi-card ${m.disponib>=90?'green':m.disponib>=75?'yellow':'red'}"><div class="kpi-label">Disponibilidade</div><div class="kpi-value">${m.disponib}%</div><div class="kpi-sub">Meta: 95%</div></div>
+      <div class="kpi-card accent"><div class="kpi-label">S.M. Abertas</div><div class="kpi-value">${sms.filter(s=>s.status!=='Finalizada').length}</div><div class="kpi-sub">Total: ${sms.length}</div></div>
+      <div class="kpi-card green"><div class="kpi-label">Preventivas</div><div class="kpi-value">${prevs.length}</div><div class="kpi-sub">Vencidas: ${prevs.filter(p=>p.status==='Vencida').length}</div></div>
+      <div class="kpi-card purple"><div class="kpi-label">Última Manut.</div><div class="kpi-value" style="font-size:14px;padding-top:4px;">${m.ultimaManut}</div><div class="kpi-sub">Próx: ${m.proximaPrevent}</div></div>
+    </div>
+    <div class="grid-2">
+      <div class="card"><div class="card-header"><i class="fa fa-clipboard-list text-accent"></i><span class="card-title">Últimas Solicitações</span>
+        <button class="btn btn-primary btn-sm" onclick="openModalSM('${m.nome}')"><i class="fa fa-plus"></i> Abrir S.M.</button>
+      </div>
+      <div class="table-wrap"><table><thead><tr><th>S.M.</th><th>Tipo</th><th>Prioridade</th><th>Status</th><th>Data</th></tr></thead>
+      <tbody>${sms.slice(0,6).map(s=>`<tr><td class="text-mono" style="color:var(--accent);cursor:pointer;" onclick="viewSM('${s.id}')">${s.id}</td><td>${tipoBadge(s.tipo)}</td><td>${prioBadge(s.prioridade)}</td><td>${statusBadge(s.status)}</td><td>${s.data}</td></tr>`).join('')||'<tr><td colspan="5" class="empty-state"><p>Sem S.M. registradas</p></td></tr>'}</tbody></table></div></div>
+      <div class="card"><div class="card-header"><i class="fa fa-calendar-check text-accent"></i><span class="card-title">Preventivas</span></div>
+      <div class="table-wrap"><table><thead><tr><th>Código</th><th>Tipo</th><th>Próxima</th><th>Status</th></tr></thead>
+      <tbody>${prevs.map(p=>`<tr><td class="text-mono" style="color:var(--accent);">${p.id}</td><td>${p.tipo}</td><td>${p.proxima}</td><td>${prevStatusBadge(p.status)}</td></tr>`).join('')||'<tr><td colspan="4" class="empty-state"><p>Sem preventivas</p></td></tr>'}</tbody></table></div></div>
+    </div>
+    <div style="margin-top:10px;display:flex;gap:8px;">
+      <button class="btn btn-secondary btn-sm" onclick="showQR('${m.id}','${m.nome}','${m.patrimonio}')"><i class="fa fa-qrcode"></i> QR Code</button>
+      <button class="btn btn-secondary btn-sm" onclick="showToast('Exportando ficha técnica...','info')"><i class="fa fa-file-pdf"></i> Ficha PDF</button>
+    </div>`;
+  nav('maquina-detail');
+}
+function openModalMaquina(){openModal('modal-maquina');}
+function saveMaquina(){
+  const cod=document.getElementById('maq-cod').value.trim();
+  if(!cod){ showToast('Informe o código da máquina','error'); return; }
+  if(MaqService.getById(limpar(cod))){ showToast('Já existe uma máquina com esse código','error'); return; }
+  MaqService.add({id:document.getElementById('maq-cod').value,nome:document.getElementById('maq-nome').value||'Nova Máquina',setor:document.getElementById('maq-setor').value,fab:document.getElementById('maq-fab').value||'—',modelo:document.getElementById('maq-modelo').value||'—',patrimonio:document.getElementById('maq-pat').value||'—',status:document.getElementById('maq-status').value,ultimaManut:new Date().toISOString().split('T')[0],proximaPrevent:'—',mtbf:0,mttr:0,disponib:100,ano:parseInt(document.getElementById('maq-ano').value)||2024});
+  closeModal('modal-maquina');renderMaquinas();showToast('Máquina cadastrada!','success');
+}
+
+// ---- QR CODE ----
+function showQR(id,nome,pat){
+  document.getElementById('qr-title').textContent='QR Code — '+nome;
+  document.getElementById('qr-info').textContent=id+' · '+pat;
+  document.getElementById('qr-display').innerHTML='';
+  const url=`${window.location.href.split('?')[0]}?maq=${id}`;
+  try{
+    new QRCode(document.getElementById('qr-display'),{text:url,width:180,height:180,colorDark:'#000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+  } catch(e){
+    document.getElementById('qr-display').innerHTML=`<div style="background:#fff;padding:16px;border-radius:8px;font-family:var(--mono);font-size:11px;color:#000;text-align:center;">QR Code<br>${id}<br>${nome}</div>`;
+  }
+  openModal('modal-qr');
+}
+function printQR(){showToast('QR Code enviado para impressão!','success');}
+// Handle QR redirect on page load
+(function(){const p=new URLSearchParams(window.location.search).get('maq');if(p){window.addEventListener('load',()=>{setTimeout(async()=>{const session=window.authService&&await window.authService.getSession();if(session&&await entrar(session.user)){const m=MaqService.getById(p);if(m){nav('maquinas');setTimeout(()=>openMaqDetail(p),800);}}},3500);});}})();
+
+// ---- SPARE PARTS ----
+function renderParts(){
+  const all=PartsService.getAll();
+  const totalVal=all.reduce((a,p)=>a+p.qtd*p.custo,0);
+  const criticos=all.filter(p=>p.qtd<p.min);
+  const atencao=all.filter(p=>p.qtd>=p.min&&p.qtd<p.min*1.5);
+  document.getElementById('parts-kpis').innerHTML=`
+    <div class="kpi-card accent"><div class="kpi-label">Valor em Estoque</div><div class="kpi-value" style="font-size:18px;">R$ ${totalVal.toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:0})}</div></div>
+    <div class="kpi-card red"><div class="kpi-label">Itens Críticos</div><div class="kpi-value">${criticos.length}</div><div class="kpi-sub">Abaixo do mínimo</div></div>
+    <div class="kpi-card yellow"><div class="kpi-label">Itens Atenção</div><div class="kpi-value">${atencao.length}</div><div class="kpi-sub">Próximo ao mínimo</div></div>
+    <div class="kpi-card green"><div class="kpi-label">Total Itens</div><div class="kpi-value">${all.length}</div></div>`;
+  document.getElementById('parts-tbody').innerHTML=all.map(p=>{
+    const pct=Math.min(Math.round((p.qtd/Math.max(p.min,1))*100),100);
+    const sc=p.qtd===0?'crit':p.qtd<p.min?'crit':p.qtd<p.min*1.5?'warn':'ok';
+    const bc=p.qtd===0?'badge-red':p.qtd<p.min?'badge-red':p.qtd<p.min*1.5?'badge-yellow':'badge-green';
+    const lbl=p.qtd===0?'Zerado':p.qtd<p.min?'Crítico':p.qtd<p.min*1.5?'Atenção':'OK';
+    return`<tr>
+      <td class="text-mono" style="color:var(--accent);">${p.id}</td>
+      <td>${p.nome}</td>
+      <td><span class="badge badge-gray">${p.cat}</span></td>
+      <td>${p.fab}</td>
+      <td style="font-size:10px;font-family:var(--mono);">${p.qtd}</td>
+      <td style="font-size:10px;color:var(--text-muted);">${p.min}</td>
+      <td style="font-size:10px;">${p.loc}</td>
+      <td style="font-size:10px;font-family:var(--mono);">R$ ${p.custo.toFixed(2)}</td>
+      <td style="font-size:10px;font-family:var(--mono);">R$ ${(p.qtd*p.custo).toFixed(2)}</td>
+      <td>${calcRuptura(p)}</td>
+      <td><span class="badge ${bc}">${lbl}</span><div class="stock-bar stock-${sc}" style="width:50px;"><div class="stock-fill" style="width:${pct}%;"></div></div></td>
+      <td><div style="display:flex;gap:3px;">
+        <button class="btn btn-secondary btn-sm btn-icon" onclick="quickMov('${p.id}','Entrada')" title="Entrada"><i class="fa fa-plus"></i></button>
+        <button class="btn btn-secondary btn-sm btn-icon" onclick="quickMov('${p.id}','Saída')" title="Saída"><i class="fa fa-minus"></i></button>
+      </div></td></tr>`;
+  }).join('');
+  mkChart('chartConsumo',{type:'bar',data:{labels:['Jan','Fev','Mar','Abr','Mai','Jun'],datasets:[{data:[4200,3800,5100,4500,6200,3900],backgroundColor:'rgba(0,212,255,.6)',borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:gridO,ticks:tickO},y:{grid:gridO,ticks:tickO}}}});
+  const sorted=[...all].sort((a,b)=>b.qtd*b.custo-a.qtd*a.custo).slice(0,8);
+  mkChart('chartABC',{type:'bar',data:{labels:sorted.map(p=>p.id),datasets:[{data:sorted.map(p=>p.qtd*p.custo),backgroundColor:sorted.map((_,i)=>i<2?C.red:i<5?C.yellow:C.green),borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:gridO,ticks:{...tickO,font:{size:8}}},y:{grid:gridO,ticks:tickO}}}});
+}
+function filterParts(q){renderParts();}
+function quickMov(id,tipo){
+  const ok=PartsService.movimentar(id,tipo,1,tipo+' rápida via dashboard','—');
+  if(ok){renderParts();renderDashboard();renderNotifBadges();showToast(`${tipo} registrada para ${id}`,'success');}
+  else showToast('Estoque insuficiente para saída!','error');
+}
+function openModalMovimentacao(){
+  const pSel=document.getElementById('mov-peca');
+  if(pSel)pSel.innerHTML=PartsService.getAll().map(p=>`<option value="${p.id}">${p.id} — ${p.nome}</option>`).join('');
+  openModal('modal-mov');
+}
+function saveMov(){
+  const tipo=document.getElementById('mov-tipo').value;
+  const pecaId=document.getElementById('mov-peca').value;
+  const qtd=parseInt(document.getElementById('mov-qtd').value)||1;
+  const motivo=document.getElementById('mov-motivo').value;
+  const smId=document.getElementById('mov-sm').value;
+  const ok=PartsService.movimentar(pecaId,tipo,qtd,motivo,smId);
+  if(ok){closeModal('modal-mov');renderParts();renderDashboard();renderNotifBadges();showToast('Movimentação registrada!','success');}
+  else showToast('Estoque insuficiente para saída!','error');
+}
+function openModalPart(){
+  document.getElementById('part-cod').value='SP-'+String(proximo(PartsService.getAll())).padStart(3,'0');
+  openModal('modal-part');
+}
+function savePart(){
+  PartsService.add({id:document.getElementById('part-cod').value,nome:document.getElementById('part-nome').value||'Nova Peça',cat:document.getElementById('part-cat').value,fab:document.getElementById('part-fab').value||'—',maq:document.getElementById('part-maq').value||'Geral',qtd:parseInt(document.getElementById('part-qtd').value)||0,min:parseInt(document.getElementById('part-min').value)||5,loc:document.getElementById('part-loc').value||'—',custo:parseFloat(document.getElementById('part-custo').value)||0,forn:document.getElementById('part-forn').value||'—',consumoMes:parseInt(document.getElementById('part-consumo').value)||1,leadTime:parseInt(document.getElementById('part-lead').value)||7,movs:[]});
+  closeModal('modal-part');renderParts();renderNotifBadges();showToast('Peça cadastrada!','success');
+}
+
+// ---- RELATÓRIOS ----
+function renderRelatorios(){
+  setTimeout(()=>{
+    mkChart('chartMTTR',{type:'line',data:{labels:['Jan','Fev','Mar','Abr','Mai','Jun'],datasets:[{label:'MTTR (h)',data:[4.8,4.2,3.9,4.5,3.8,3.4],borderColor:C.red,backgroundColor:'rgba(255,61,74,.08)',tension:.4,fill:true,pointBackgroundColor:C.red,pointRadius:3},{label:'MTBF /10',data:[19.2,20.1,21.4,20.5,22.1,21.8],borderColor:C.accent,backgroundColor:'rgba(0,212,255,.08)',tension:.4,fill:true,pointBackgroundColor:C.accent,pointRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:gridO,ticks:tickO},y:{grid:gridO,ticks:tickO}}}});
+    mkChart('chartCusto',{type:'bar',data:{labels:['Produção','Galvanização','Acabamento','Utilidades','Expedição'],datasets:[{data:[38500,22000,15000,28000,8000],backgroundColor:[C.accent,C.green,C.yellow,C.orange,C.purple],borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},indexAxis:'y',scales:{x:{grid:gridO,ticks:tickO},y:{grid:gridO,ticks:tickO}}}});
+    mkChart('chartTecnico',{type:'doughnut',data:{labels:['João Silva','Marco T.','Carlos M.','Pedro E.'],datasets:[{data:[38,28,32,22],backgroundColor:[C.accent,C.green,C.yellow,C.purple],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},cutout:'50%'}});
+    mkChart('chartCausa',{type:'bar',data:{labels:['Desgaste','Falta manut.','Operação','Projeto','Material','Outros'],datasets:[{data:[32,24,18,10,8,8],backgroundColor:'rgba(255,204,2,.7)',borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:gridO,ticks:{...tickO,font:{size:8,family:"'IBM Plex Mono'"}}},y:{grid:gridO,ticks:tickO}}}});
+    mkChart('chartDiaSem',{type:'bar',data:{labels:['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'],datasets:[{data:[28,22,18,25,30,12,5],backgroundColor:[C.accent,C.accent,C.accent,C.accent,C.red,C.yellow,'rgba(100,100,100,.5)'],borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:gridO,ticks:tickO},y:{grid:gridO,ticks:tickO}}}});
+  },100);
+}
+
+// ---- CONFIG ----
+function saveConfig(){
+  Repo.setConfig({empresa:document.getElementById('cfg-empresa').value,dispMeta:parseInt(document.getElementById('cfg-disp').value),mttrMeta:parseInt(document.getElementById('cfg-mttr').value)});
+  showToast('Configurações salvas no LocalStorage!','success');
+}
+function clearAllData(){
+  if(confirm('Limpar TODOS os dados de demonstração? Isso reiniciará o sistema com os dados seed originais.')){
+    if(currentRole!=='admin'){showToast('Apenas administradores','error');return;}
+    initData();
+    renderDashboard();renderSM();renderPreventivas();renderMaquinas();renderParts();
+    showToast('Dados resetados para o seed original!','info');
+  }
+}
+
+// ---- LANDING HELPERS ----
+function toggleFaq(el){el.classList.toggle('open');}
+function scrollTo(id){document.getElementById(id)&&document.getElementById(id).scrollIntoView({behavior:'smooth'});}
+</script>
+<script type="module">
+import { supabase } from './services/supabaseClient.js';
+import { authService } from './services/authService.js';
+import { usuarioService } from './services/usuarioService.js';
+import { empresaService } from './services/empresaService.js';
+
+window.supabase = supabase;
+window.authService = authService;
+window.usuarioService = usuarioService;
+window.empresaService = empresaService;
+
+console.log('MANTIS conectado ao Supabase!');
+</script>
+</body>
+</html>
