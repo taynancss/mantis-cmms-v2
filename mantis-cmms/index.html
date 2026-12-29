@@ -879,8 +879,8 @@ textarea{resize:vertical;min-height:70px;}
       <!-- ======= RELATÓRIOS ======= -->
       <div class="page" id="page-relatorios">
         <div class="grid-2">
-          <div class="card"><div class="card-header"><i class="fa fa-chart-area text-accent"></i><span class="card-title">MTTR e MTBF — 2025</span></div><div class="card-body"><div class="chart-container chart-h220"><canvas id="chartMTTR" role="img" aria-label="MTTR MTBF">Evolução MTTR MTBF 2025.</canvas></div></div></div>
-          <div class="card"><div class="card-header"><i class="fa fa-dollar-sign text-accent"></i><span class="card-title">Custo por Setor</span></div><div class="card-body"><div class="chart-container chart-h220"><canvas id="chartCusto" role="img" aria-label="Custo por setor">Custo por setor.</canvas></div></div></div>
+          <div class="card"><div class="card-header"><i class="fa fa-chart-area text-accent"></i><span class="card-title">MTTR e MTBF — Últimos 6 Meses</span></div><div class="card-body"><div class="chart-container chart-h220"><canvas id="chartMTTR" role="img" aria-label="MTTR MTBF">Evolução MTTR MTBF 2025.</canvas></div></div></div>
+          <div class="card"><div class="card-header"><i class="fa fa-dollar-sign text-accent"></i><span class="card-title">Custo de Peças por Setor</span></div><div class="card-body"><div class="chart-container chart-h220"><canvas id="chartCusto" role="img" aria-label="Custo por setor">Custo por setor.</canvas></div></div></div>
         </div>
         <div class="grid-3">
           <div class="card"><div class="card-header"><i class="fa fa-users text-accent"></i><span class="card-title">S.M. por Técnico</span></div><div class="card-body"><div class="chart-container chart-h160"><canvas id="chartTecnico" role="img" aria-label="SM por técnico">SM por técnico.</canvas></div></div></div>
@@ -1329,7 +1329,31 @@ let detailSMId=null, detailPrevId=null;
 let chartInstances={};
 let tvMode=false;
 
+// ---- INDICADORES ----
+const media=v=>v.reduce((a,b)=>a+b,0)/v.length;
+const mesDe=v=>{ if(!v) return ''; const d=new Date(String(v).length===10?v+'T12:00:00':v); return isNaN(d)?'':`${d.getFullYear()}-${d.getMonth()}`; };
+function ultimosMeses(n=6){
+  const h=new Date(), nomes=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  return Array.from({length:n},(_,i)=>{const d=new Date(h.getFullYear(),h.getMonth()-(n-1-i),1);return{chave:`${d.getFullYear()}-${d.getMonth()}`,rotulo:nomes[d.getMonth()]};});
+}
+// MTTR: média do tempo das corretivas finalizadas com tempo informado
+function mediaReparo(sms){
+  const v=sms.filter(s=>s.tipo==='Corretiva'&&s.status==='Finalizada'&&Number(s.tempo)>0).map(s=>Number(s.tempo));
+  return v.length?+media(v).toFixed(1):null;
+}
+// MTBF: horas corridas entre aberturas de corretivas da mesma máquina
+function intervalosFalha(sms){
+  const porMaq={};
+  sms.filter(s=>s.tipo==='Corretiva'&&s.abertura).forEach(s=>(porMaq[s.maquina]=porMaq[s.maquina]||[]).push(new Date(s.abertura)));
+  return Object.values(porMaq).flatMap(d=>{d.sort((a,b)=>a-b);return d.slice(1).map((x,i)=>({horas:(x-d[i])/3600000,mes:mesDe(x.toISOString())}));});
+}
+
 // ---- CHART CONFIG ----
+if(window.Chart) Chart.register({id:'semDados',afterDraw(c){
+  if(c.data.datasets.some(d=>d.data.some(v=>v))) return;
+  const x=c.ctx; x.save(); x.fillStyle='#7a8499'; x.font="11px 'IBM Plex Mono'"; x.textAlign='center';
+  x.fillText('Sem dados registrados',c.width/2,c.height/2); x.restore();
+}});
 const C={txt:'#7a8499',grid:'rgba(255,255,255,0.04)',accent:'#00d4ff',green:'#00e676',yellow:'#ffcc02',red:'#ff3d4a',orange:'#ff6d00',purple:'#c084fc'};
 const gridO={color:C.grid};
 const tickO={color:C.txt,font:{size:9,family:"'IBM Plex Mono'"}};
@@ -1488,6 +1512,7 @@ function nav(id){
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
   const pg=document.getElementById('page-'+id);
+  if(id==='relatorios') renderRelatorios();
   if(pg)pg.classList.add('active');
   const ni=document.querySelector(`.nav-item[onclick="nav('${id}')"]`);
   if(ni)ni.classList.add('active');
@@ -1572,17 +1597,19 @@ function renderDashboard(){
   const paradas=maqs.filter(m=>m.status==='Parada').length;
   const abertas=sms.filter(s=>s.status!=='Finalizada').length;
   const concluidas=sms.filter(s=>s.status==='Finalizada').length;
-  const mttr=(sms.filter(s=>s.status==='Finalizada'&&s.tempo>0).reduce((a,s)=>a+s.tempo,0)/Math.max(1,concluidas)).toFixed(1);
-  const mtbf=Math.round(maqs.reduce((a,m)=>a+m.mtbf,0)/Math.max(1,maqs.length));
+  const mttrV=mediaReparo(sms);
+  const mttr=mttrV===null?'—':mttrV.toFixed(1)+'h';
+  const interv=intervalosFalha(sms);
+  const mtbf=interv.length?Math.round(media(interv.map(x=>x.horas)))+'h':'—';
   const disp=(maqs.reduce((a,m)=>a+m.disponib,0)/Math.max(1,maqs.length)).toFixed(1);
 
   document.getElementById('kpi-grid').innerHTML=`
-    <div class="kpi-card red"><div class="kpi-label">Máquinas Paradas</div><div class="kpi-value">${paradas}</div><div class="kpi-sub">de ${maqs.length} ativas</div><div class="kpi-trend down">▲ +1</div></div>
+    <div class="kpi-card red"><div class="kpi-label">Máquinas Paradas</div><div class="kpi-value">${paradas}</div><div class="kpi-sub">de ${maqs.length} ativas</div></div>
     <div class="kpi-card yellow"><div class="kpi-label">S.M. Abertas</div><div class="kpi-value">${abertas}</div><div class="kpi-sub">${sms.filter(s=>s.status==='Em andamento').length} em andamento</div></div>
-    <div class="kpi-card green"><div class="kpi-label">S.M. Concluídas</div><div class="kpi-value">${concluidas}</div><div class="kpi-sub">total acumulado</div><div class="kpi-trend up">▲ 8%</div></div>
-    <div class="kpi-card accent"><div class="kpi-label">MTTR</div><div class="kpi-value">${mttr}h</div><div class="kpi-sub">Tempo médio reparo</div><div class="kpi-trend up">▼ -0.6h</div></div>
-    <div class="kpi-card accent"><div class="kpi-label">MTBF</div><div class="kpi-value">${mtbf}h</div><div class="kpi-sub">Entre falhas</div><div class="kpi-trend up">▲ +12h</div></div>
-    <div class="kpi-card ${parseFloat(disp)>=95?'green':parseFloat(disp)>=85?'yellow':'red'}"><div class="kpi-label">Disponibilidade</div><div class="kpi-value">${disp}%</div><div class="kpi-sub">Meta: 95%</div></div>`;
+    <div class="kpi-card green"><div class="kpi-label">S.M. Concluídas</div><div class="kpi-value">${concluidas}</div><div class="kpi-sub">total acumulado</div></div>
+    <div class="kpi-card accent"><div class="kpi-label">MTTR</div><div class="kpi-value">${mttr}</div><div class="kpi-sub">Tempo médio reparo</div></div>
+    <div class="kpi-card accent"><div class="kpi-label">MTBF</div><div class="kpi-value">${mtbf}</div><div class="kpi-sub">Entre falhas</div></div>
+    <div class="kpi-card ${parseFloat(disp)>=95?'green':parseFloat(disp)>=85?'yellow':'red'}"><div class="kpi-label">Disponibilidade</div><div class="kpi-value">${disp}%</div><div class="kpi-sub">Cadastro das máquinas · Meta: 95%</div></div>`;
 
   // Alertas
   const alertas=maqs.filter(m=>m.status==='Parada');
@@ -1608,18 +1635,25 @@ function renderDashboard(){
       <span style="font-size:10px;font-family:var(--mono);width:34px;text-align:right;color:${cl};">${m.disponib}%</span></div>`;
   }).join('');
 
-  // Charts
-  mkChart('chartHoras',{type:'bar',data:{labels:['Jan','Fev','Mar','Abr','Mai','Jun'],datasets:[{label:'Produção',data:[18,24,15,32,20,28],backgroundColor:'rgba(0,212,255,.65)',borderRadius:3},{label:'Galv.',data:[8,6,12,5,9,4],backgroundColor:'rgba(0,230,118,.65)',borderRadius:3},{label:'Acabamento',data:[5,10,8,14,6,11],backgroundColor:'rgba(255,204,2,.65)',borderRadius:3},{label:'Utilidades',data:[12,8,20,10,15,22],backgroundColor:'rgba(255,109,0,.65)',borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:gridO,ticks:tickO},y:{grid:gridO,ticks:tickO}}}});
-  document.getElementById('horas-legend').innerHTML=['Produção #00d4ff','Galv. #00e676','Acabamento #ffcc02','Utilidades #ff6d00'].map(s=>{const[l,c]=s.split(' ');return`<div class="chart-legend-item"><div class="chart-legend-dot" style="background:${c};"></div>${l}</div>`;}).join('');
-  const tiposData=[{l:'Corretiva',v:45,c:C.red},{l:'Preventiva',v:35,c:C.accent},{l:'Preditiva',v:12,c:C.purple},{l:'Melhoria',v:8,c:C.green}];
-  mkChart('chartTipos',{type:'doughnut',data:{labels:tiposData.map(x=>x.l),datasets:[{data:tiposData.map(x=>x.v),backgroundColor:tiposData.map(x=>x.c),borderWidth:0,hoverOffset:5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},cutout:'62%'}});
-  document.getElementById('tipos-legend').innerHTML=tiposData.map(x=>`<div class="chart-legend-item"><div class="chart-legend-dot" style="background:${x.c};"></div>${x.l} ${x.v}%</div>`).join('');
-  mkChart('chartSM',{type:'bar',data:{labels:['Jan','Fev','Mar','Abr','Mai','Jun'],datasets:[{label:'Abertas',data:[22,18,25,19,28,abertas],backgroundColor:'rgba(255,61,74,.5)',borderRadius:3},{label:'Concluídas',data:[20,17,23,18,25,concluidas],backgroundColor:'rgba(0,230,118,.65)',borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:gridO,ticks:tickO},y:{grid:gridO,ticks:tickO}}}});
+  // Gráficos calculados a partir das S.M.
+  const hs=document.querySelector('[onchange="updateHorasChart(this.value)"]');
+  updateHorasChart(hs?hs.value:'setor');
+  const nomes=['Corretiva','Preventiva','Preditiva','Melhoria'], cores=[C.red,C.accent,C.purple,C.green];
+  const qtds=nomes.map(t=>sms.filter(s=>s.tipo===t).length);
+  const total=qtds.reduce((a,b)=>a+b,0);
+  mkChart('chartTipos',{type:'doughnut',data:{labels:nomes,datasets:[{data:qtds,backgroundColor:cores,borderWidth:0,hoverOffset:5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},cutout:'62%'}});
+  document.getElementById('tipos-legend').innerHTML=nomes.map((l,i)=>`<div class="chart-legend-item"><div class="chart-legend-dot" style="background:${cores[i]};"></div>${l} ${total?Math.round(qtds[i]*100/total):0}%</div>`).join('');
+  const meses=ultimosMeses();
+  mkChart('chartSM',{type:'bar',data:{labels:meses.map(m=>m.rotulo),datasets:[{label:'Abertas',data:meses.map(m=>sms.filter(s=>mesDe(s.data||s.abertura)===m.chave).length),backgroundColor:'rgba(255,61,74,.5)',borderRadius:3},{label:'Concluídas',data:meses.map(m=>sms.filter(s=>s.status==='Finalizada'&&mesDe(s.encerramento||s.data)===m.chave).length),backgroundColor:'rgba(0,230,118,.65)',borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:gridO,ticks:tickO},y:{beginAtZero:true,grid:gridO,ticks:tickO}}}});
 }
 
 function updateHorasChart(mode){
-  if(mode==='tipo') mkChart('chartHoras',{type:'bar',data:{labels:['Jan','Fev','Mar','Abr','Mai','Jun'],datasets:[{label:'Corretiva',data:[18,14,20,16,22,18],backgroundColor:'rgba(255,61,74,.65)',borderRadius:3},{label:'Preventiva',data:[8,10,8,12,8,9],backgroundColor:'rgba(0,212,255,.65)',borderRadius:3},{label:'Melhoria',data:[4,6,5,3,5,4],backgroundColor:'rgba(0,230,118,.65)',borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:gridO,ticks:tickO},y:{grid:gridO,ticks:tickO}}}});
-  else renderDashboard();
+  const campo=mode==='tipo'?'tipo':'setor';
+  const sms=SMService.getAll(), meses=ultimosMeses();
+  const grupos=[...new Set(sms.map(s=>s[campo]).filter(Boolean))];
+  const cores=[C.accent,C.green,C.yellow,C.orange,C.purple,C.red];
+  mkChart('chartHoras',{type:'bar',data:{labels:meses.map(m=>m.rotulo),datasets:grupos.map((g,i)=>({label:g,data:meses.map(m=>sms.filter(s=>s[campo]===g&&mesDe(s.data||s.abertura)===m.chave).reduce((a,s)=>a+(Number(s.tempo)||0),0)),backgroundColor:cores[i%cores.length],borderRadius:3}))},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:gridO,ticks:tickO},y:{beginAtZero:true,grid:gridO,ticks:tickO}}}});
+  document.getElementById('horas-legend').innerHTML=grupos.map((g,i)=>`<div class="chart-legend-item"><div class="chart-legend-dot" style="background:${cores[i%cores.length]};"></div>${g}</div>`).join('');
 }
 
 // ---- SOLICITAÇÕES ----
@@ -2034,11 +2068,34 @@ function savePart(){
 // ---- RELATÓRIOS ----
 function renderRelatorios(){
   setTimeout(()=>{
-    mkChart('chartMTTR',{type:'line',data:{labels:['Jan','Fev','Mar','Abr','Mai','Jun'],datasets:[{label:'MTTR (h)',data:[4.8,4.2,3.9,4.5,3.8,3.4],borderColor:C.red,backgroundColor:'rgba(255,61,74,.08)',tension:.4,fill:true,pointBackgroundColor:C.red,pointRadius:3},{label:'MTBF /10',data:[19.2,20.1,21.4,20.5,22.1,21.8],borderColor:C.accent,backgroundColor:'rgba(0,212,255,.08)',tension:.4,fill:true,pointBackgroundColor:C.accent,pointRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:gridO,ticks:tickO},y:{grid:gridO,ticks:tickO}}}});
-    mkChart('chartCusto',{type:'bar',data:{labels:['Produção','Galvanização','Acabamento','Utilidades','Expedição'],datasets:[{data:[38500,22000,15000,28000,8000],backgroundColor:[C.accent,C.green,C.yellow,C.orange,C.purple],borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},indexAxis:'y',scales:{x:{grid:gridO,ticks:tickO},y:{grid:gridO,ticks:tickO}}}});
-    mkChart('chartTecnico',{type:'doughnut',data:{labels:['João Silva','Marco T.','Carlos M.','Pedro E.'],datasets:[{data:[38,28,32,22],backgroundColor:[C.accent,C.green,C.yellow,C.purple],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},cutout:'50%'}});
-    mkChart('chartCausa',{type:'bar',data:{labels:['Desgaste','Falta manut.','Operação','Projeto','Material','Outros'],datasets:[{data:[32,24,18,10,8,8],backgroundColor:'rgba(255,204,2,.7)',borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:gridO,ticks:{...tickO,font:{size:8,family:"'IBM Plex Mono'"}}},y:{grid:gridO,ticks:tickO}}}});
-    mkChart('chartDiaSem',{type:'bar',data:{labels:['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'],datasets:[{data:[28,22,18,25,30,12,5],backgroundColor:[C.accent,C.accent,C.accent,C.accent,C.red,C.yellow,'rgba(100,100,100,.5)'],borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:gridO,ticks:tickO},y:{grid:gridO,ticks:tickO}}}});
+    const sms=SMService.getAll(), meses=ultimosMeses(), interv=intervalosFalha(sms);
+    const base={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}};
+    const eixos={x:{grid:gridO,ticks:tickO},y:{beginAtZero:true,grid:gridO,ticks:tickO}};
+    const cores=[C.accent,C.green,C.yellow,C.orange,C.purple,C.red];
+    const barras=(id,labels,data,cor,extra={})=>mkChart(id,{type:'bar',data:{labels,datasets:[{data,backgroundColor:cor,borderRadius:3}]},options:{...base,scales:eixos,...extra}});
+
+    mkChart('chartMTTR',{type:'line',data:{labels:meses.map(m=>m.rotulo),datasets:[
+      {label:'MTTR (h)',data:meses.map(m=>mediaReparo(sms.filter(s=>mesDe(s.encerramento||s.data)===m.chave))),borderColor:C.red,pointBackgroundColor:C.red,pointRadius:3,tension:.4},
+      {label:'MTBF /10',data:meses.map(m=>{const v=interv.filter(x=>x.mes===m.chave).map(x=>x.horas);return v.length?+(media(v)/10).toFixed(1):null;}),borderColor:C.accent,pointBackgroundColor:C.accent,pointRadius:3,tension:.4}
+    ]},options:{...base,scales:eixos}});
+
+    // custo das peças que saíram do estoque, pelo setor da S.M. informada
+    const custo={};
+    PartsService.getAll().forEach(p=>(p.movs||[]).filter(m=>m.tipo==='Saída').forEach(m=>{
+      const sm=sms.find(s=>s.id===String(m.smId||'').trim());
+      const setor=sm?sm.setor:'Sem S.M.';
+      custo[setor]=(custo[setor]||0)+m.qtd*(Number(p.custo)||0);
+    }));
+    barras('chartCusto',Object.keys(custo),Object.values(custo),cores,{indexAxis:'y'});
+
+    const tec={}; sms.forEach(s=>{if(s.responsavel) tec[s.responsavel]=(tec[s.responsavel]||0)+1;});
+    mkChart('chartTecnico',{type:'doughnut',data:{labels:Object.keys(tec),datasets:[{data:Object.values(tec),backgroundColor:cores,borderWidth:0}]},options:{...base,cutout:'50%'}});
+
+    barras('chartCausa',[],[],'rgba(255,204,2,.7)'); // o sistema ainda não registra causa raiz
+
+    const dias=[0,0,0,0,0,0,0];
+    sms.filter(s=>s.tipo==='Corretiva').forEach(s=>{const d=new Date((s.data||'')+'T12:00:00');if(!isNaN(d))dias[(d.getDay()+6)%7]++;});
+    barras('chartDiaSem',['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'],dias,C.accent);
   },100);
 }
 
