@@ -30,10 +30,15 @@ export const authService = {
     const { error } = await supabase.auth.resetPasswordForEmail(
       email.trim(),
       {
-        redirectTo: window.location.origin
+        redirectTo: window.location.origin + window.location.pathname
       }
     );
 
+    return { error };
+  },
+
+  async updatePassword(password) {
+    const { error } = await supabase.auth.updateUser({ password });
     return { error };
   },
 

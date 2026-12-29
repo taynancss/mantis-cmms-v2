@@ -596,12 +596,8 @@ textarea{resize:vertical;min-height:70px;}
     <div class="login-logo">MANTIS</div>
     <div class="login-tagline">CMMS v2 · Commercial Edition</div>
     <div class="login-form">
-      <div class="form-group"><label>EMPRESA / TENANT</label>
-        <select id="login-tenant" style="margin-bottom:2px;">
-          <option value="galvani">Galvani Indústria S.A.</option>
-          <option value="metalplast">MetalPlast Ltda</option>
-          <option value="demo">Demo Company</option>
-        </select>
+      <div class="form-group" style="display:none;"><label>EMPRESA / TENANT</label>
+        <select id="login-tenant" style="margin-bottom:2px;"></select>
       </div>
       <div class="form-group"><label>USUÁRIO</label><input type="email" id="login-email" value=""></div>
       <div class="form-group"><label>SENHA</label><input type="password" id="login-pass" value=""></div>
@@ -614,7 +610,7 @@ textarea{resize:vertical;min-height:70px;}
       </div>
       <button class="btn btn-primary login-btn" onclick="doLogin()"><i class="fa fa-sign-in-alt"></i> Entrar no Sistema</button>
       <div class="forgot-link" onclick="showForgot()">Esqueci minha senha</div>
-      <div class="login-hint">Demo: qualquer e-mail/senha · Dados persistem no navegador</div>
+      <div class="login-hint">Acesso restrito a usuários cadastrados</div>
     </div>
     <div style="margin-top:20px;text-align:center;">
       <button class="btn btn-secondary btn-sm" onclick="showLanding()"><i class="fa fa-arrow-left"></i> Ver Landing Page</button>
@@ -642,7 +638,7 @@ textarea{resize:vertical;min-height:70px;}
   <nav id="sidebar">
     <div class="sidebar-logo">
       <div class="logo-icon"><i class="fa fa-cogs"></i></div>
-      <div><div class="logo-text">MANTIS</div><div class="logo-version" id="tenant-label">v2 · Galvani S.A.</div></div>
+      <div><div class="logo-text">MANTIS</div><div class="logo-version" id="tenant-label">v2</div></div>
     </div>
     <div class="sidebar-nav">
       <div class="nav-section-label">Principal</div>
@@ -683,6 +679,7 @@ textarea{resize:vertical;min-height:70px;}
         <button class="icon-btn" onclick="toggleNotif()" title="Notificações"><i class="fa fa-bell"></i><div class="notif-dot-indicator" id="notif-indicator" style="display:none;"></div></button>
         <button class="icon-btn" onclick="toggleTV()" title="Modo TV/Fullscreen"><i class="fa fa-tv"></i></button>
         <button class="icon-btn" onclick="exportDashPDF()" title="Exportar PDF"><i class="fa fa-file-pdf"></i></button>
+        <button class="btn btn-secondary btn-sm" onclick="pedirTrocaSenha()" title="Alterar senha"><i class="fa fa-key"></i></button>
         <button class="btn btn-secondary btn-sm" onclick="logout()"><i class="fa fa-sign-out-alt"></i> Sair</button>
       </div>
     </div>
@@ -896,12 +893,8 @@ textarea{resize:vertical;min-height:70px;}
             <div class="card-header"><i class="fa fa-users-cog text-accent"></i><span class="card-title">Usuários e Permissões</span></div>
             <div class="card-body">
               <table><thead><tr><th>Nome</th><th>Email</th><th>Perfil</th><th>Empresa</th><th>Status</th></tr></thead>
-              <tbody>
-                <tr><td>Adm. Sistema</td><td>admin@mantis.ind</td><td><span class="badge badge-red">Admin</span></td><td>Galvani S.A.</td><td><span class="badge badge-green">Ativo</span></td></tr>
-                <tr><td>João Silva</td><td>joao@mantis.ind</td><td><span class="badge badge-accent">Técnico</span></td><td>Galvani S.A.</td><td><span class="badge badge-green">Ativo</span></td></tr>
-                <tr><td>Marco Técnico</td><td>marco@mantis.ind</td><td><span class="badge badge-accent">Técnico</span></td><td>Galvani S.A.</td><td><span class="badge badge-green">Ativo</span></td></tr>
-                <tr><td>Supervisor QA</td><td>sup@metalplast.ind</td><td><span class="badge badge-gray">Visualização</span></td><td>MetalPlast Ltda</td><td><span class="badge badge-yellow">Inativo</span></td></tr>
-              </tbody></table>
+              <tbody id="cfg-usuarios">
+                </tbody></table>
               <div style="margin-top:12px;"><button class="btn btn-primary btn-sm"><i class="fa fa-plus"></i> Adicionar Usuário</button></div>
             </div>
           </div>
@@ -909,19 +902,19 @@ textarea{resize:vertical;min-height:70px;}
             <div class="card-header"><i class="fa fa-sliders-h text-accent"></i><span class="card-title">Parâmetros do Sistema</span></div>
             <div class="card-body">
               <div class="form-grid">
-                <div class="form-group"><label>EMPRESA</label><input type="text" id="cfg-empresa" value="Galvani Indústria S.A."></div>
-                <div class="form-group"><label>TENANT ID</label><input type="text" value="galvani" readonly style="color:var(--accent);font-family:var(--mono);"></div>
+                <div class="form-group"><label>EMPRESA</label><input type="text" id="cfg-empresa" value=""></div>
+                <div class="form-group"><label>TENANT ID</label><input type="text" id="cfg-tenant" value="" readonly style="color:var(--accent);font-family:var(--mono);"></div>
                 <div class="form-group"><label>META DISPONIBILIDADE (%)</label><input type="number" id="cfg-disp" value="95"></div>
                 <div class="form-group"><label>META MTTR (h)</label><input type="number" id="cfg-mttr" value="4"></div>
                 <div class="form-group"><label>ALERTA PREV. (dias antes)</label><input type="number" value="7"></div>
                 <div class="form-group"><label>BACKEND</label>
-                  <select><option>LocalStorage (Demo)</option><option>Supabase</option><option>Firebase</option><option>API REST</option></select>
+                  <select><option>Supabase</option></select>
                 </div>
-                <div class="form-group full"><label>OBSERVAÇÕES</label><textarea>MANTIS CMMS v2 — Commercial Edition. Galvani Indústria S.A.</textarea></div>
+                <div class="form-group full"><label>OBSERVAÇÕES</label><textarea>MANTIS CMMS v2 — Commercial Edition.</textarea></div>
               </div>
               <div style="margin-top:12px;display:flex;gap:6px;">
                 <button class="btn btn-primary" onclick="saveConfig()"><i class="fa fa-save"></i> Salvar</button>
-                <button class="btn btn-secondary" onclick="clearAllData()"><i class="fa fa-trash"></i> Limpar dados demo</button>
+                
               </div>
             </div>
           </div>
@@ -966,8 +959,9 @@ textarea{resize:vertical;min-height:70px;}
         <div class="form-group"><label>MÁQUINA</label><select id="sm-maquina"></select></div>
         <div class="form-group"><label>TIPO</label><select id="sm-tipo"><option>Corretiva</option><option>Preventiva</option><option>Preditiva</option><option>Melhoria</option></select></div>
         <div class="form-group"><label>PRIORIDADE</label><select id="sm-prioridade"><option>Crítica</option><option>Alta</option><option>Média</option><option>Baixa</option></select></div>
-        <div class="form-group"><label>RESPONSÁVEL</label><select id="sm-responsavel"><option>João Silva</option><option>Marco Técnico</option><option>Carlos Maint.</option><option>Pedro Elétrica</option></select></div>
+        <div class="form-group"><label>RESPONSÁVEL</label><select id="sm-responsavel"><option>Não atribuído</option></select></div>
         <div class="form-group"><label>STATUS</label><select id="sm-status"><option>Aberta</option><option>Em andamento</option><option>Aguardando peça</option><option>Finalizada</option></select></div>
+        <div class="form-group"><label>CAUSA RAIZ</label><select id="sm-causa"><option value="">Não definida</option><option>Desgaste</option><option>Falta de manutenção</option><option>Operação</option><option>Projeto</option><option>Material</option><option>Outros</option></select></div>
         <div class="form-group"><label>TEMPO PARADA (h)</label><input type="number" id="sm-tempo" step="0.5" placeholder="0.0"></div>
         <div class="form-group full"><label>DESCRIÇÃO</label><textarea id="sm-desc" placeholder="Descreva o problema encontrado..."></textarea></div>
         <div class="form-group full"><label>OBSERVAÇÕES</label><textarea id="sm-obs" placeholder="Observações adicionais..."></textarea></div>
@@ -1020,7 +1014,7 @@ textarea{resize:vertical;min-height:70px;}
         <div class="form-group"><label>TIPO ATIVIDADE</label><input type="text" id="prev-tipo" placeholder="Troca de Óleo, Inspeção..."></div>
         <div class="form-group"><label>CONTROLE POR</label><select id="prev-ctrl"><option>Dias</option><option>Horas</option><option>Ciclos</option></select></div>
         <div class="form-group"><label>FREQUÊNCIA</label><input type="number" id="prev-freq" placeholder="30"></div>
-        <div class="form-group"><label>RESPONSÁVEL</label><select id="prev-resp"><option>João Silva</option><option>Marco Técnico</option><option>Carlos Maint.</option><option>Pedro Elétrica</option></select></div>
+        <div class="form-group"><label>RESPONSÁVEL</label><select id="prev-resp"><option>Não atribuído</option></select></div>
         <div class="form-group"><label>STATUS</label><select id="prev-stat"><option>Agendada</option><option>Em execução</option><option>Concluída</option><option>Vencida</option></select></div>
         <div class="form-group"><label>ÚLTIMA EXECUÇÃO</label><input type="date" id="prev-ultima"></div>
         <div class="form-group full"><label>CHECKLIST (uma atividade por linha)</label><textarea id="prev-checklist" placeholder="Verificar nível de óleo&#10;Limpar filtros&#10;Apertar bornes elétricos..." style="min-height:90px;"></textarea></div>
@@ -1049,7 +1043,7 @@ textarea{resize:vertical;min-height:70px;}
         <div class="form-group"><label>NOME</label><input type="text" id="part-nome" placeholder="Nome da peça"></div>
         <div class="form-group"><label>CATEGORIA</label><select id="part-cat"><option>Rolamento</option><option>Filtro</option><option>Vedação</option><option>Elétrico</option><option>Hidráulico</option><option>Pneumático</option><option>Lubrificante</option><option>Outros</option></select></div>
         <div class="form-group"><label>FABRICANTE</label><input type="text" id="part-fab" placeholder="SKF, Parker..."></div>
-        <div class="form-group"><label>MÁQUINA COMPATÍVEL</label><input type="text" id="part-maq" placeholder="TC-01, HP-02..."></div>
+        <div class="form-group"><label>MÁQUINA COMPATÍVEL</label><input type="text" id="part-maq" placeholder="Códigos das máquinas"></div>
         <div class="form-group"><label>FORNECEDOR</label><input type="text" id="part-forn"></div>
         <div class="form-group"><label>QUANTIDADE</label><input type="number" id="part-qtd" value="0"></div>
         <div class="form-group"><label>ESTOQUE MÍNIMO</label><input type="number" id="part-min" value="5"></div>
@@ -1114,12 +1108,23 @@ textarea{resize:vertical;min-height:70px;}
 </div>
 
 <!-- ESQUECI SENHA -->
+<div class="modal-overlay" id="modal-nova-senha">
+  <div class="modal">
+    <div class="modal-header"><i class="fa fa-key text-accent"></i><span class="modal-title">Definir Nova Senha</span><button class="icon-btn" onclick="closeModal('modal-nova-senha')"><i class="fa fa-times"></i></button></div>
+    <div class="modal-body">
+      <div class="form-group"><label>NOVA SENHA (mínimo 8 caracteres)</label><input type="password" id="nova-senha" autocomplete="new-password"></div>
+      <div class="form-group"><label>REPITA A NOVA SENHA</label><input type="password" id="nova-senha2" autocomplete="new-password"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('modal-nova-senha')">Cancelar</button><button class="btn btn-primary" onclick="salvarNovaSenha()"><i class="fa fa-save"></i> Salvar</button></div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="modal-forgot">
   <div class="modal" style="max-width:380px;">
     <div class="modal-header"><i class="fa fa-key text-accent"></i><span class="modal-title">Recuperar Senha</span><button class="icon-btn" onclick="closeModal('modal-forgot')"><i class="fa fa-times"></i></button></div>
     <div class="modal-body">
       <div class="form-group"><label>E-MAIL CADASTRADO</label><input type="email" id="forgot-email" placeholder="seu@email.com"></div>
-      <div style="margin-top:10px;font-size:11px;color:var(--text-muted);">Em produção, um e-mail de recuperação seria enviado. Na versão demo, a senha é qualquer valor.</div>
+      <div style="margin-top:10px;font-size:11px;color:var(--text-muted);">Você receberá um link por e-mail para definir uma nova senha.</div>
     </div>
     <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('modal-forgot')">Cancelar</button><button class="btn btn-primary" onclick="sendForgot()"><i class="fa fa-paper-plane"></i> Enviar</button></div>
   </div>
@@ -1133,7 +1138,8 @@ textarea{resize:vertical;min-height:70px;}
 
 // ---- REPOSITORY LAYER (abstração de persistência) ----
 const TENANT_KEY = 'mantis_tenant';
-let TENANT = 'galvani';
+let TENANT = '';
+let EQUIPE = [];
 
 // Neutraliza HTML/aspas em qualquer texto antes de chegar às telas (XSS)
 function limpar(v){
@@ -1193,95 +1199,11 @@ const Repo = {
     showToast('Não foi possível salvar. Recarregando os dados do servidor.','error');
     try{ await this.carregar(); initViews(); }catch(x){ console.error(x); }
   },
-  getConfig(){ return this.get('config',{empresa:'Galvani Indústria S.A.',dispMeta:95,mttrMeta:4}); },
+  getConfig(){ return this.get('config',{empresa:'',dispMeta:95,mttrMeta:4}); },
   setConfig(cfg){ this.set('config',cfg); },
 };
 // Próximo código = maior número existente + 1 (evita repetir após exclusões)
 const proximo=arr=>arr.reduce((m,x)=>Math.max(m,parseInt(String(x.id).replace(/\D/g,''),10)||0),0)+1;
-
-// ---- SEED DATA ----
-const SEED = {
-  solicitacoes:[
-    {id:'SM-00001',tenantId:'galvani',data:'2025-06-01',solicitante:'Paulo Mendes',setor:'Produção',maquina:'Prensa HP-02',tipo:'Corretiva',prioridade:'Crítica',status:'Em andamento',responsavel:'João Silva',tempo:2.5,desc:'Falha no cilindro hidráulico principal. Máquina parada sem produção.',obs:'Aguardando diagnóstico.',slaH:2,abertura:'2025-06-01T08:00:00',comments:[{autor:'João Silva',av:'JS',texto:'Cilindro inspecionado. Vedação rompida. Aguardando peça.',time:'2025-06-01T10:30:00'}]},
-    {id:'SM-00002',tenantId:'galvani',data:'2025-06-01',solicitante:'Carlos Ramos',setor:'Utilidades',maquina:'Compressor CP-03',tipo:'Corretiva',prioridade:'Crítica',status:'Aberta',responsavel:'Marco Técnico',tempo:0.75,desc:'Alta temperatura no compressor. Alarme disparado.',obs:'',slaH:2,abertura:'2025-06-01T09:00:00',comments:[]},
-    {id:'SM-00003',tenantId:'galvani',data:'2025-05-30',solicitante:'Maria Costa',setor:'Galvanização',maquina:'Tanque Galv TG-01',tipo:'Preventiva',prioridade:'Alta',status:'Finalizada',responsavel:'Carlos Maint.',tempo:1.5,desc:'Troca de anodos e limpeza de contatos.',obs:'Executado conforme plano.',slaH:8,abertura:'2025-05-30T07:00:00',encerramento:'2025-05-30T13:30:00',comments:[]},
-    {id:'SM-00004',tenantId:'galvani',data:'2025-05-29',solicitante:'Fernanda Lima',setor:'Produção',maquina:'Torno CNC TC-01',tipo:'Preditiva',prioridade:'Média',status:'Finalizada',responsavel:'João Silva',tempo:0,desc:'Análise de vibração e alinhamento de eixo.',obs:'Dentro dos parâmetros.',slaH:24,abertura:'2025-05-29T08:00:00',encerramento:'2025-05-29T11:00:00',comments:[]},
-    {id:'SM-00005',tenantId:'galvani',data:'2025-05-28',solicitante:'Ricardo Alves',setor:'Acabamento',maquina:'Estufa ES-02',tipo:'Corretiva',prioridade:'Alta',status:'Aguardando peça',responsavel:'Pedro Elétrica',tempo:6,desc:'Queima do elemento resistivo. Temperatura instável.',obs:'Peça solicitada. Prazo: 3 dias.',slaH:4,abertura:'2025-05-28T10:00:00',comments:[]},
-    {id:'SM-00006',tenantId:'galvani',data:'2025-05-27',solicitante:'Ana Pereira',setor:'Expedição',maquina:'Ponte Rolante CR-01',tipo:'Melhoria',prioridade:'Baixa',status:'Aberta',responsavel:'Marco Técnico',tempo:0,desc:'Vibração anormal nos trilhos.',obs:'',slaH:72,abertura:'2025-05-27T14:00:00',comments:[]},
-    {id:'SM-00007',tenantId:'galvani',data:'2025-05-26',solicitante:'Paulo Mendes',setor:'Produção',maquina:'Fresadora FM-01',tipo:'Preventiva',prioridade:'Média',status:'Finalizada',responsavel:'Carlos Maint.',tempo:2,desc:'Troca de óleo e ajuste de folga.',obs:'Preventiva no prazo.',slaH:8,abertura:'2025-05-26T07:00:00',encerramento:'2025-05-26T10:30:00',comments:[]},
-    {id:'SM-00008',tenantId:'galvani',data:'2025-05-25',solicitante:'Jorge Silva',setor:'Galvanização',maquina:'Tanque Decap TD-01',tipo:'Corretiva',prioridade:'Alta',status:'Finalizada',responsavel:'João Silva',tempo:3,desc:'Bomba sem pressão. Troca do impelidor.',obs:'Operação normal.',slaH:4,abertura:'2025-05-25T09:00:00',encerramento:'2025-05-25T14:00:00',comments:[]},
-    {id:'SM-00009',tenantId:'galvani',data:'2025-05-24',solicitante:'Carla Matos',setor:'Produção',maquina:'Injetora INJ-01',tipo:'Preditiva',prioridade:'Baixa',status:'Finalizada',responsavel:'Pedro Elétrica',tempo:0,desc:'Termografia do painel elétrico.',obs:'Sem anomalias.',slaH:24,abertura:'2025-05-24T08:00:00',encerramento:'2025-05-24T12:00:00',comments:[]},
-    {id:'SM-00010',tenantId:'galvani',data:'2025-05-23',solicitante:'Marcos F.',setor:'Utilidades',maquina:'Compressor CP-03',tipo:'Preventiva',prioridade:'Média',status:'Finalizada',responsavel:'Carlos Maint.',tempo:4,desc:'Troca de filtros e correias.',obs:'Preventiva 500h concluída.',slaH:8,abertura:'2025-05-23T07:00:00',encerramento:'2025-05-23T14:00:00',comments:[]},
-    {id:'SM-00011',tenantId:'galvani',data:'2025-05-22',solicitante:'Luiz Carlos',setor:'Produção',maquina:'Serra Fita SF-01',tipo:'Corretiva',prioridade:'Média',status:'Finalizada',responsavel:'João Silva',tempo:1.5,desc:'Lâmina quebrada. Troca e alinhamento.',obs:'',slaH:4,abertura:'2025-05-22T10:00:00',encerramento:'2025-05-22T13:30:00',comments:[]},
-    {id:'SM-00012',tenantId:'galvani',data:'2025-05-21',solicitante:'Sandra Rocha',setor:'Acabamento',maquina:'Estufa ES-02',tipo:'Preventiva',prioridade:'Baixa',status:'Finalizada',responsavel:'Marco Técnico',tempo:2,desc:'Limpeza e calibração de termostato.',obs:'OK.',slaH:24,abertura:'2025-05-21T08:00:00',encerramento:'2025-05-21T12:00:00',comments:[]},
-    {id:'SM-00013',tenantId:'galvani',data:'2025-05-20',solicitante:'Bruno Gomes',setor:'Produção',maquina:'Retífica RT-01',tipo:'Corretiva',prioridade:'Alta',status:'Finalizada',responsavel:'Carlos Maint.',tempo:5,desc:'Spindle com vibração excessiva.',obs:'Rolamentos substituídos.',slaH:4,abertura:'2025-05-20T09:00:00',encerramento:'2025-05-20T17:00:00',comments:[]},
-    {id:'SM-00014',tenantId:'galvani',data:'2025-05-19',solicitante:'Tatiana M.',setor:'Produção',maquina:'Fresadora FM-01',tipo:'Melhoria',prioridade:'Baixa',status:'Finalizada',responsavel:'Pedro Elétrica',tempo:0,desc:'Instalação de proteção no eixo Z.',obs:'',slaH:72,abertura:'2025-05-19T10:00:00',encerramento:'2025-05-20T11:00:00',comments:[]},
-    {id:'SM-00015',tenantId:'galvani',data:'2025-05-18',solicitante:'Paulo Mendes',setor:'Expedição',maquina:'Guincho GN-02',tipo:'Preventiva',prioridade:'Alta',status:'Finalizada',responsavel:'João Silva',tempo:3,desc:'Inspeção do cabo, freio e limitadores.',obs:'NR-11 atendida.',slaH:8,abertura:'2025-05-18T07:00:00',encerramento:'2025-05-18T13:00:00',comments:[]},
-    {id:'SM-00016',tenantId:'galvani',data:'2025-05-17',solicitante:'Roberto F.',setor:'Galvanização',maquina:'Tanque Galv TG-01',tipo:'Corretiva',prioridade:'Média',status:'Finalizada',responsavel:'Marco Técnico',tempo:2,desc:'Nível de zinco abaixo do mínimo.',obs:'',slaH:4,abertura:'2025-05-17T09:00:00',encerramento:'2025-05-17T13:00:00',comments:[]},
-    {id:'SM-00017',tenantId:'galvani',data:'2025-05-16',solicitante:'Camila S.',setor:'Produção',maquina:'Torno CNC TC-01',tipo:'Preditiva',prioridade:'Média',status:'Finalizada',responsavel:'Carlos Maint.',tempo:0,desc:'Coleta de óleo para análise.',obs:'OK. Próxima em 90 dias.',slaH:24,abertura:'2025-05-16T08:00:00',encerramento:'2025-05-16T10:00:00',comments:[]},
-    {id:'SM-00018',tenantId:'galvani',data:'2025-06-01',solicitante:'Felipe R.',setor:'Produção',maquina:'Injetora INJ-01',tipo:'Corretiva',prioridade:'Alta',status:'Em andamento',responsavel:'Pedro Elétrica',tempo:1,desc:'Falha intermitente no inversor de frequência.',obs:'Investigando parâmetros.',slaH:4,abertura:'2025-06-01T11:00:00',comments:[]},
-    {id:'SM-00019',tenantId:'galvani',data:'2025-06-02',solicitante:'Giovana P.',setor:'Galvanização',maquina:'Tanque Decap TD-01',tipo:'Preventiva',prioridade:'Baixa',status:'Aberta',responsavel:'Carlos Maint.',tempo:0,desc:'Limpeza semestral dos eletrodos.',obs:'',slaH:72,abertura:'2025-06-02T08:00:00',comments:[]},
-    {id:'SM-00020',tenantId:'galvani',data:'2025-06-02',solicitante:'Henrique L.',setor:'Produção',maquina:'Prensa HP-02',tipo:'Corretiva',prioridade:'Crítica',status:'Em andamento',responsavel:'João Silva',tempo:2.5,desc:'Vazamento de óleo no manifold.',obs:'Vedações a trocar.',slaH:2,abertura:'2025-06-02T07:00:00',comments:[]},
-  ],
-  preventivas:[
-    {id:'PREV-001',maquina:'Torno CNC TC-01',setor:'Produção',tipo:'Troca de Óleo',ctrl:'Dias',freq:90,ultima:'2025-03-10',proxima:'2025-06-08',responsavel:'Carlos Maint.',status:'Vencida',checklist:['Drenar óleo antigo','Limpar bujão magnético','Preencher com ISO 46','Verificar nível','Testar funcionamento'],checkDone:[]},
-    {id:'PREV-002',maquina:'Compressor CP-03',setor:'Utilidades',tipo:'Filtros e Correias',ctrl:'Horas',freq:500,ultima:'2025-05-23',proxima:'2025-07-15',responsavel:'Marco Técnico',status:'Agendada',checklist:['Trocar filtro de ar','Trocar filtro de óleo','Verificar tensão das correias','Trocar correias se necessário'],checkDone:[]},
-    {id:'PREV-003',maquina:'Prensa HP-02',setor:'Produção',tipo:'Sistema Hidráulico',ctrl:'Dias',freq:30,ultima:'2025-04-15',proxima:'2025-05-15',responsavel:'João Silva',status:'Vencida',checklist:['Verificar pressão do sistema','Inspecionar mangueiras','Checar nível de óleo','Verificar vazamentos','Testar válvulas'],checkDone:[]},
-    {id:'PREV-004',maquina:'Estufa ES-02',setor:'Acabamento',tipo:'Limpeza Filtros',ctrl:'Dias',freq:60,ultima:'2025-04-22',proxima:'2025-05-22',responsavel:'Carlos Maint.',status:'Vencida',checklist:['Limpar filtros de ar','Calibrar termostatos','Verificar elementos resistivos'],checkDone:[]},
-    {id:'PREV-005',maquina:'Ponte Rolante CR-01',setor:'Expedição',tipo:'Inspeção NR-11',ctrl:'Dias',freq:365,ultima:'2025-06-01',proxima:'2026-06-01',responsavel:'João Silva',status:'Concluída',checklist:['Inspecionar cabo de aço','Verificar freio','Testar fim-de-curso','Verificar estrutura metálica','Emitir laudo'],checkDone:[0,1,2,3,4]},
-    {id:'PREV-006',maquina:'Fresadora FM-01',setor:'Produção',tipo:'Lubrificação Geral',ctrl:'Dias',freq:30,ultima:'2025-06-01',proxima:'2025-07-01',responsavel:'Marco Técnico',status:'Concluída',checklist:['Lubrificar guias','Lubrificar fuso','Lubrificar cabeçote'],checkDone:[0,1,2]},
-    {id:'PREV-007',maquina:'Guincho GN-02',setor:'Expedição',tipo:'Cabo e Freio',ctrl:'Dias',freq:180,ultima:'2025-05-18',proxima:'2025-11-18',responsavel:'João Silva',status:'Concluída',checklist:['Inspecionar cabo de aço','Ajustar freio eletromagnético','Testar carga nominal'],checkDone:[0,1,2]},
-    {id:'PREV-008',maquina:'Tanque Galv TG-01',setor:'Galvanização',tipo:'Anodos e Eletrólito',ctrl:'Dias',freq:45,ultima:'2025-05-30',proxima:'2025-07-14',responsavel:'Carlos Maint.',status:'Agendada',checklist:['Trocar anodos','Analisar eletrólito','Corrigir composição','Medir corrente e tensão'],checkDone:[]},
-    {id:'PREV-009',maquina:'Injetora INJ-01',setor:'Produção',tipo:'Sistema Elétrico',ctrl:'Dias',freq:180,ultima:'2025-01-10',proxima:'2025-07-10',responsavel:'Pedro Elétrica',status:'Em execução',checklist:['Termografia do painel','Apertar bornes','Verificar fusíveis','Medir tensão trifásica'],checkDone:[0]},
-    {id:'PREV-010',maquina:'Retífica RT-01',setor:'Produção',tipo:'Balanceamento Rebolo',ctrl:'Horas',freq:200,ultima:'2025-05-15',proxima:'2025-08-15',responsavel:'Marco Técnico',status:'Agendada',checklist:['Balanceamento estático','Balanceamento dinâmico','Dressagem do rebolo','Verificar ponto zero'],checkDone:[]},
-  ],
-  maquinas:[
-    {id:'TC-01',nome:'Torno CNC',setor:'Produção',fab:'Romi',modelo:'Centur 30D',patrimonio:'PAT-001',status:'Operando',ultimaManut:'2025-05-26',proximaPrevent:'2025-06-08',mtbf:320,mttr:2.1,disponib:97,ano:2019},
-    {id:'FM-01',nome:'Fresadora Universal',setor:'Produção',fab:'Romi',modelo:'I-60',patrimonio:'PAT-002',status:'Operando',ultimaManut:'2025-05-26',proximaPrevent:'2025-07-01',mtbf:280,mttr:2.8,disponib:94,ano:2018},
-    {id:'HP-02',nome:'Prensa Hidráulica',setor:'Produção',fab:'Schuler',modelo:'PHD-200T',patrimonio:'PAT-003',status:'Parada',ultimaManut:'2025-06-02',proximaPrevent:'2025-06-15',mtbf:185,mttr:4.5,disponib:72,ano:2017},
-    {id:'CP-03',nome:'Compressor de Ar',setor:'Utilidades',fab:'Atlas Copco',modelo:'GA37+',patrimonio:'PAT-004',status:'Parada',ultimaManut:'2025-06-01',proximaPrevent:'2025-07-15',mtbf:410,mttr:3.2,disponib:68,ano:2020},
-    {id:'INJ-01',nome:'Injetora Plástica',setor:'Produção',fab:'Romi',modelo:'EN-260',patrimonio:'PAT-005',status:'Operando',ultimaManut:'2025-06-01',proximaPrevent:'2025-07-10',mtbf:290,mttr:3.8,disponib:91,ano:2021},
-    {id:'GN-02',nome:'Guincho Industrial',setor:'Expedição',fab:'Konecranes',modelo:'CXT-10T',patrimonio:'PAT-006',status:'Operando',ultimaManut:'2025-05-18',proximaPrevent:'2025-11-18',mtbf:520,mttr:1.2,disponib:99,ano:2016},
-    {id:'RT-01',nome:'Retífica Cilíndrica',setor:'Produção',fab:'Studer',modelo:'S33',patrimonio:'PAT-007',status:'Operando',ultimaManut:'2025-05-20',proximaPrevent:'2025-08-15',mtbf:240,mttr:3.5,disponib:95,ano:2015},
-    {id:'ES-02',nome:'Estufa Industrial',setor:'Acabamento',fab:'Inova',modelo:'EI-600',patrimonio:'PAT-008',status:'Manutenção',ultimaManut:'2025-05-28',proximaPrevent:'2025-07-22',mtbf:175,mttr:5.2,disponib:82,ano:2019},
-    {id:'CR-01',nome:'Ponte Rolante 10T',setor:'Expedição',fab:'Konecranes',modelo:'CXT-10',patrimonio:'PAT-009',status:'Operando',ultimaManut:'2025-06-01',proximaPrevent:'2026-06-01',mtbf:600,mttr:2.4,disponib:98,ano:2014},
-    {id:'TG-01',nome:'Tanque Galvanização',setor:'Galvanização',fab:'Próprio',modelo:'Custom-5000L',patrimonio:'PAT-010',status:'Operando',ultimaManut:'2025-05-30',proximaPrevent:'2025-07-14',mtbf:330,mttr:3.8,disponib:96,ano:2012},
-    {id:'TD-01',nome:'Tanque Decapagem',setor:'Galvanização',fab:'Próprio',modelo:'Custom-3000L',patrimonio:'PAT-011',status:'Operando',ultimaManut:'2025-05-08',proximaPrevent:'2025-06-19',mtbf:290,mttr:2.9,disponib:93,ano:2013},
-    {id:'SF-01',nome:'Serra Fita',setor:'Produção',fab:'Bomar',modelo:'Ergonomic 290',patrimonio:'PAT-012',status:'Operando',ultimaManut:'2025-05-22',proximaPrevent:'2025-08-22',mtbf:260,mttr:1.5,disponib:97,ano:2022},
-  ],
-  spareparts:[
-    {id:'SP-001',nome:'Rolamento SKF 6205',cat:'Rolamento',fab:'SKF',maq:'RT-01, FM-01',qtd:3,min:8,loc:'Prat. A1',custo:45.50,forn:'Rolmec',consumoMes:2,leadTime:5,movs:[]},
-    {id:'SP-002',nome:'Filtro Hidráulico Parker FH-220',cat:'Filtro',fab:'Parker',maq:'HP-02',qtd:1,min:5,loc:'Prat. B2',custo:180.00,forn:'Hidratech',consumoMes:1,leadTime:7,movs:[]},
-    {id:'SP-003',nome:'Vedação Silicone VS-08',cat:'Vedação',fab:'Rubberflor',maq:'TG-01, TD-01',qtd:0,min:10,loc:'Prat. C1',custo:12.80,forn:'Vedações Gerais',consumoMes:3,leadTime:3,movs:[]},
-    {id:'SP-004',nome:'Óleo Lubrificante ISO 46',cat:'Lubrificante',fab:'Mobil',maq:'TC-01, FM-01',qtd:20,min:5,loc:'Almoxarifado',custo:28.00,forn:'Ipiranga',consumoMes:4,leadTime:2,movs:[]},
-    {id:'SP-005',nome:'Correia V B-52',cat:'Hidráulico',fab:'Gates',maq:'CP-03',qtd:6,min:4,loc:'Prat. A3',custo:38.00,forn:'Comercial Tran.',consumoMes:1,leadTime:5,movs:[]},
-    {id:'SP-006',nome:'Fusível 20A 380V',cat:'Elétrico',fab:'Siemens',maq:'Geral',qtd:25,min:20,loc:'Painel Elét.',custo:8.50,forn:'Eletromar',consumoMes:3,leadTime:2,movs:[]},
-    {id:'SP-007',nome:'Mangueira Hidráulica 1/2"',cat:'Hidráulico',fab:'Parker',maq:'HP-02',qtd:4,min:3,loc:'Prat. B1',custo:95.00,forn:'Hidratech',consumoMes:1,leadTime:10,movs:[]},
-    {id:'SP-008',nome:'Inversor de Frequência 7,5kW',cat:'Elétrico',fab:'WEG',maq:'INJ-01',qtd:1,min:1,loc:'Almox. El.',custo:2800.00,forn:'WEG',consumoMes:0,leadTime:14,movs:[]},
-    {id:'SP-009',nome:'Graxa NLGI 2',cat:'Lubrificante',fab:'Shell',maq:'Geral',qtd:15,min:5,loc:'Almoxarifado',custo:22.00,forn:'Shell',consumoMes:2,leadTime:3,movs:[]},
-    {id:'SP-010',nome:'Chave Fim de Curso',cat:'Elétrico',fab:'Telemecanique',maq:'CR-01',qtd:3,min:2,loc:'Painel Elét.',custo:145.00,forn:'Eletromar',consumoMes:0,leadTime:7,movs:[]},
-    {id:'SP-011',nome:'Elemento Resistivo 6kW',cat:'Elétrico',fab:'Inova',maq:'ES-02',qtd:0,min:2,loc:'Almox. El.',custo:380.00,forn:'Inova Aquecimento',consumoMes:1,leadTime:10,movs:[]},
-    {id:'SP-012',nome:'Filtro de Ar Compressor',cat:'Filtro',fab:'Atlas Copco',maq:'CP-03',qtd:2,min:3,loc:'Prat. B3',custo:220.00,forn:'Atlas Copco Service',consumoMes:1,leadTime:7,movs:[]},
-    {id:'SP-013',nome:'Anel de Vedação NBR 50mm',cat:'Vedação',fab:'Rubberflor',maq:'HP-02',qtd:8,min:5,loc:'Prat. C2',custo:15.00,forn:'Vedações Gerais',consumoMes:2,leadTime:3,movs:[]},
-    {id:'SP-014',nome:'Rebolo Borazon 46',cat:'Outros',fab:'Norton',maq:'RT-01',qtd:4,min:2,loc:'Prat. D1',custo:650.00,forn:'Abrasivos Ind.',consumoMes:1,leadTime:14,movs:[]},
-    {id:'SP-015',nome:'Cabo Aço 10mm 6x36',cat:'Outros',fab:'Prysmian',maq:'GN-02',qtd:1,min:1,loc:'Pátio',custo:320.00,forn:'Cordoaria Nacional',consumoMes:0,leadTime:7,movs:[]},
-  ],
-  notificacoes:[
-    {id:1,texto:'Prensa HP-02 — preventiva VENCIDA há 3 dias',tipo:'critical',time:'15min',read:false},
-    {id:2,texto:'Estoque crítico: Filtro Hidráulico Parker FH-220 (qtd: 1)',tipo:'warning',time:'42min',read:false},
-    {id:3,texto:'S.M. #00018 atualizada para "Em andamento"',tipo:'info',time:'1h',read:false},
-    {id:4,texto:'Compressor CP-03 — temperatura acima do limite',tipo:'critical',time:'2h',read:false},
-    {id:5,texto:'Vedação Silicone VS-08 — ZERADO (qtd: 0)',tipo:'critical',time:'3h',read:false},
-  ]
-};
-
-function initData(){
-  Repo.set('solicitacoes', SEED.solicitacoes);
-  Repo.set('preventivas', SEED.preventivas);
-  Repo.set('maquinas', SEED.maquinas);
-  Repo.set('spareparts', SEED.spareparts);
-  Repo.set('notificacoes', SEED.notificacoes);
-}
 
 // ---- SERVICE LAYER ----
 const SMService = {
@@ -1322,7 +1244,7 @@ const NotifService = {
 
 // ---- STATE ----
 let currentRole='admin', currentUser={name:'Adm. Sistema',av:'AD',role:'Administrador'};
-let currentTenant='galvani', smPage=1, smPerPage=10;
+let currentTenant='', smPage=1, smPerPage=10;
 let smFilterState={search:'',status:'',prioridade:'',tipo:''};
 let prevViewMode='kanban', dragCardId=null;
 let detailSMId=null, detailPrevId=null;
@@ -1330,6 +1252,7 @@ let chartInstances={};
 let tvMode=false;
 
 // ---- INDICADORES ----
+const CAUSAS=['Desgaste','Falta de manutenção','Operação','Projeto','Material','Outros'];
 const media=v=>v.reduce((a,b)=>a+b,0)/v.length;
 const mesDe=v=>{ if(!v) return ''; const d=new Date(String(v).length===10?v+'T12:00:00':v); return isNaN(d)?'':`${d.getFullYear()}-${d.getMonth()}`; };
 function ultimosMeses(n=6){
@@ -1398,6 +1321,8 @@ window.onload=function(){
         setTimeout(()=>{
           document.getElementById('loading').style.display='none';
           document.getElementById('landing').style.display='block';
+          if(LINK_SENHA){ showLogin(); openModal('modal-nova-senha'); }
+          else if(LINK_VENCIDO){ showLogin(); showToast('Link vencido. Peça um novo em Esqueci minha senha.','error'); }
         },400);
       },600);
     }
@@ -1410,6 +1335,28 @@ function selectRole(btn,role){document.querySelectorAll('.role-btn').forEach(b=>
 function showLanding(){document.getElementById('login-screen').style.display='none';document.getElementById('app').classList.remove('visible');document.getElementById('landing').style.display='block';}
 function showLogin(){document.getElementById('landing').style.display='none';document.getElementById('login-screen').style.display='flex';document.getElementById('app').classList.remove('visible');}
 function showForgot(){openModal('modal-forgot');}
+// lido antes de o Supabase limpar o endereço
+const LINK_SENHA=/type=recovery/.test(window.location.hash);
+const LINK_VENCIDO=/error_code=otp_expired|error=access_denied/.test(window.location.hash);
+
+async function pedirTrocaSenha(){
+  const user=await window.authService.getUser();
+  if(!user||!confirm('Enviar o link de alteração de senha para '+user.email+'?')) return;
+  const {error}=await window.authService.resetPassword(user.email);
+  showToast(error?'Não foi possível enviar o link. Aguarde alguns minutos.':'Link enviado para o seu e-mail.',error?'error':'success');
+}
+async function salvarNovaSenha(){
+  const a=document.getElementById('nova-senha').value, b=document.getElementById('nova-senha2').value;
+  if(a.length<8){ showToast('A senha precisa de pelo menos 8 caracteres','error'); return; }
+  if(a!==b){ showToast('As senhas não conferem','error'); return; }
+  const {error}=await window.authService.updatePassword(a);
+  if(error){ showToast('Não foi possível alterar. Peça um novo link.','error'); return; }
+  await window.authService.signOut();
+  document.getElementById('nova-senha').value=''; document.getElementById('nova-senha2').value='';
+  closeModal('modal-nova-senha');
+  showLogin();
+  showToast('Senha alterada! Entre com a nova senha.','success');
+}
 async function sendForgot(){
   const email=document.getElementById('forgot-email').value.trim();
   if(!email){ showToast('Informe o e-mail cadastrado','error'); return; }
@@ -1450,8 +1397,10 @@ async function entrar(authUser){
   const empresa=await window.empresaService.getById(u.empresa_id);
   TENANT=String(u.empresa_id);
   currentRole=NIVEIS[String(u.nivel||'').toLowerCase()]||'visualizacao';
-  // dados de demonstração só na primeira entrada de um administrador
-  if(await Repo.carregar()===0 && currentRole==='admin') initData();
+  await Repo.carregar();
+  const eq=await window.supabase.from('usuarios').select('nome,email,nivel,ativo').order('nome');
+  EQUIPE=limpar(eq.data||[]);
+  preencherCadastro(empresa);
   const nome=u.nome||u.email;
   currentUser={name:nome,av:nome.split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase(),role:ROTULOS[currentRole]};
   document.getElementById('tenant-label').textContent=`v2 · ${empresa?empresa.nome:'MANTIS'}`;
@@ -1609,7 +1558,7 @@ function renderDashboard(){
     <div class="kpi-card green"><div class="kpi-label">S.M. Concluídas</div><div class="kpi-value">${concluidas}</div><div class="kpi-sub">total acumulado</div></div>
     <div class="kpi-card accent"><div class="kpi-label">MTTR</div><div class="kpi-value">${mttr}</div><div class="kpi-sub">Tempo médio reparo</div></div>
     <div class="kpi-card accent"><div class="kpi-label">MTBF</div><div class="kpi-value">${mtbf}</div><div class="kpi-sub">Entre falhas</div></div>
-    <div class="kpi-card ${parseFloat(disp)>=95?'green':parseFloat(disp)>=85?'yellow':'red'}"><div class="kpi-label">Disponibilidade</div><div class="kpi-value">${disp}%</div><div class="kpi-sub">Cadastro das máquinas · Meta: 95%</div></div>`;
+    <div class="kpi-card ${parseFloat(disp)>=95?'green':parseFloat(disp)>=85?'yellow':'red'}"><div class="kpi-label">Disponibilidade</div><div class="kpi-value">${maqs.length?disp+'%':'—'}</div><div class="kpi-sub">Cadastro das máquinas · Meta: 95%</div></div>`;
 
   // Alertas
   const alertas=maqs.filter(m=>m.status==='Parada');
@@ -1693,6 +1642,7 @@ function renderSM(){
 function filterSM(){smFilterState={search:document.getElementById('sm-search').value,status:document.getElementById('sm-f-status').value,prioridade:document.getElementById('sm-f-prio').value,tipo:document.getElementById('sm-f-tipo').value};smPage=1;renderSM();}
 function goPage(p){smPage=p;renderSM();}
 function openModalSM(maqNome){
+  document.getElementById('sm-maquina').innerHTML=MaqService.getAll().map(m=>`<option>${m.nome}</option>`).join('');
   const num='SM-'+String(proximo(SMService.getAll())).padStart(5,'0');
   document.getElementById('sm-num').value=num;
   document.getElementById('sm-data').value=new Date().toISOString().split('T')[0];
@@ -1700,8 +1650,9 @@ function openModalSM(maqNome){
   openModal('modal-sm');
 }
 function saveSM(){
-  const novo={id:document.getElementById('sm-num').value,tenantId:TENANT,data:document.getElementById('sm-data').value,solicitante:document.getElementById('sm-solicitante').value||currentUser.name,setor:document.getElementById('sm-setor').value,maquina:document.getElementById('sm-maquina').value,tipo:document.getElementById('sm-tipo').value,prioridade:document.getElementById('sm-prioridade').value,status:document.getElementById('sm-status').value,responsavel:document.getElementById('sm-responsavel').value,tempo:parseFloat(document.getElementById('sm-tempo').value)||0,desc:document.getElementById('sm-desc').value||'',obs:document.getElementById('sm-obs').value||'',slaH:{'Crítica':2,'Alta':4,'Média':8,'Baixa':72}[document.getElementById('sm-prioridade').value]||8,abertura:new Date().toISOString(),comments:[]};
+  const novo={id:document.getElementById('sm-num').value,tenantId:TENANT,data:document.getElementById('sm-data').value,solicitante:document.getElementById('sm-solicitante').value||currentUser.name,setor:document.getElementById('sm-setor').value,maquina:document.getElementById('sm-maquina').value,tipo:document.getElementById('sm-tipo').value,prioridade:document.getElementById('sm-prioridade').value,status:document.getElementById('sm-status').value,responsavel:document.getElementById('sm-responsavel').value,tempo:parseFloat(document.getElementById('sm-tempo').value)||0,desc:document.getElementById('sm-desc').value||'',obs:document.getElementById('sm-obs').value||'',causa:document.getElementById('sm-causa').value,slaH:{'Crítica':2,'Alta':4,'Média':8,'Baixa':72}[document.getElementById('sm-prioridade').value]||8,abertura:new Date().toISOString(),comments:[]};
   SMService.add(novo);
+  document.getElementById('sm-causa').value='';
   closeModal('modal-sm');
   renderSM(); renderDashboard(); renderNotifBadges(); renderTicker();
   showToast('S.M. '+novo.id+' criada!','success');
@@ -1722,6 +1673,7 @@ function viewSM(id){
       <div><div class="section-title">Setor</div><div style="font-size:12px;">${s.setor}</div></div>
       <div><div class="section-title">Máquina</div><div style="font-size:12px;">${s.maquina}</div></div>
       <div><div class="section-title">Responsável</div><div style="font-size:12px;">${s.responsavel}</div></div>
+      <div><div class="section-title">Causa Raiz</div><div style="font-size:12px;">${s.causa||'—'}</div></div>
       <div><div class="section-title">Solicitante</div><div style="font-size:12px;">${s.solicitante}</div></div>
       <div><div class="section-title">Tempo Parada</div><div style="font-size:12px;font-family:var(--mono);color:var(--yellow);">${s.tempo>0?s.tempo+'h':'—'}</div></div>
     </div>
@@ -1736,7 +1688,11 @@ function viewSM(id){
         <option ${s.status==='Aguardando peça'?'selected':''}>Aguardando peça</option>
         <option ${s.status==='Finalizada'?'selected':''}>Finalizada</option>
       </select>
-      <button class="btn btn-primary btn-sm" onclick="updateSMStatus()"><i class="fa fa-save"></i> Atualizar Status</button>
+      <select id="update-causa" style="width:auto;padding:5px 8px;font-size:11px;">
+        <option value="">Causa não definida</option>
+        ${CAUSAS.map(c=>`<option ${s.causa===c?'selected':''}>${c}</option>`).join('')}
+      </select>
+      <button class="btn btn-primary btn-sm" onclick="updateSMStatus()"><i class="fa fa-save"></i> Salvar Status e Causa</button>
     </div>`;
   // timeline
   const events=[{icon:'fa-plus',cls:'done',time:s.abertura?new Date(s.abertura).toLocaleString('pt-BR'):(s.data+' 08:00'),msg:'Solicitação criada por '+s.solicitante}];
@@ -1791,15 +1747,16 @@ function addComment(){
 }
 function updateSMStatus(){
   const newStatus=document.getElementById('update-status').value;
-  const upd={status:newStatus};
-  if(newStatus==='Finalizada')upd.encerramento=new Date().toISOString();
+  const upd={status:newStatus,causa:document.getElementById('update-causa').value};
+  const atual=SMService.getById(detailSMId);
+  if(newStatus==='Finalizada'&&atual&&!atual.encerramento)upd.encerramento=new Date().toISOString();
   SMService.update(detailSMId,upd);
   renderSM();renderDashboard();renderNotifBadges();
   showToast('Status atualizado para "'+newStatus+'"','success');
   closeModal('modal-sm-detail');
 }
 function finalizarSM(){
-  SMService.update(detailSMId,{status:'Finalizada',encerramento:new Date().toISOString()});
+  SMService.update(detailSMId,{status:'Finalizada',encerramento:new Date().toISOString(),causa:document.getElementById('update-causa').value});
   renderSM();renderDashboard();renderNotifBadges();renderTicker();
   showToast('S.M. finalizada!','success');
   closeModal('modal-sm-detail');
@@ -1972,6 +1929,13 @@ function openMaqDetail(id){
     </div>`;
   nav('maquina-detail');
 }
+function preencherCadastro(empresa){
+  const nomes=EQUIPE.filter(u=>u.ativo&&u.nivel!=='Solicitante').map(u=>u.nome);
+  ['sm-responsavel','prev-resp'].forEach(id=>{document.getElementById(id).innerHTML=['Não atribuído',...nomes].map(n=>`<option>${n}</option>`).join('');});
+  document.getElementById('cfg-usuarios').innerHTML=EQUIPE.map(u=>`<tr><td>${u.nome}</td><td>${u.email}</td><td><span class="badge badge-accent">${u.nivel}</span></td><td>${empresa?limpar(empresa.nome):'—'}</td><td><span class="badge ${u.ativo?'badge-green':'badge-yellow'}">${u.ativo?'Ativo':'Inativo'}</span></td></tr>`).join('');
+  document.getElementById('cfg-empresa').value=empresa?empresa.nome:'';
+  document.getElementById('cfg-tenant').value=TENANT;
+}
 function openModalMaquina(){openModal('modal-maquina');}
 function saveMaquina(){
   const cod=document.getElementById('maq-cod').value.trim();
@@ -2091,7 +2055,7 @@ function renderRelatorios(){
     const tec={}; sms.forEach(s=>{if(s.responsavel) tec[s.responsavel]=(tec[s.responsavel]||0)+1;});
     mkChart('chartTecnico',{type:'doughnut',data:{labels:Object.keys(tec),datasets:[{data:Object.values(tec),backgroundColor:cores,borderWidth:0}]},options:{...base,cutout:'50%'}});
 
-    barras('chartCausa',[],[],'rgba(255,204,2,.7)'); // o sistema ainda não registra causa raiz
+    barras('chartCausa',CAUSAS.map(c=>c==='Falta de manutenção'?'Falta manut.':c),CAUSAS.map(c=>sms.filter(s=>s.tipo==='Corretiva'&&s.causa===c).length),'rgba(255,204,2,.7)');
 
     const dias=[0,0,0,0,0,0,0];
     sms.filter(s=>s.tipo==='Corretiva').forEach(s=>{const d=new Date((s.data||'')+'T12:00:00');if(!isNaN(d))dias[(d.getDay()+6)%7]++;});
@@ -2104,15 +2068,6 @@ function saveConfig(){
   Repo.setConfig({empresa:document.getElementById('cfg-empresa').value,dispMeta:parseInt(document.getElementById('cfg-disp').value),mttrMeta:parseInt(document.getElementById('cfg-mttr').value)});
   showToast('Configurações salvas no LocalStorage!','success');
 }
-function clearAllData(){
-  if(confirm('Limpar TODOS os dados de demonstração? Isso reiniciará o sistema com os dados seed originais.')){
-    if(currentRole!=='admin'){showToast('Apenas administradores','error');return;}
-    initData();
-    renderDashboard();renderSM();renderPreventivas();renderMaquinas();renderParts();
-    showToast('Dados resetados para o seed original!','info');
-  }
-}
-
 // ---- LANDING HELPERS ----
 function toggleFaq(el){el.classList.toggle('open');}
 function scrollTo(id){document.getElementById(id)&&document.getElementById(id).scrollIntoView({behavior:'smooth'});}
